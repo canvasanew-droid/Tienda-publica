@@ -192,9 +192,9 @@
     background: none; border: none; color: var(--error); font-size: 13px; font-weight: 600;
     cursor: pointer; padding: 0;
   }
-  .line-total { text-align: right; }
+  .line-total { text-align: right; flex-shrink: 0; }
   .line-total .subtotal { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 600; }
-  .line-total .nivel { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .line-total .nivel { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
   .stock-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
   .checkout-card { padding: 20px; }
@@ -288,6 +288,9 @@
     .brand-name { font-size: 16px; }
     .item-card { grid-template-columns: 76px 1fr; }
     .item-card img { width: 76px; height: 76px; }
+    .item-top { flex-direction: column; }
+    .line-total { text-align: left; display: flex; align-items: baseline; gap: 8px; }
+    .line-total .nivel { margin-top: 0; }
     .footer-inner { grid-template-columns: 1fr; }
     .toast { bottom: 88px; }
     .announce { font-size: 11px; }
@@ -933,8 +936,8 @@
   }
 
   document.getElementById('mobileCheckoutBtn').addEventListener('click', function () {
-    const card = document.getElementById('checkoutCard');
-    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const btn = document.getElementById('finalizarBtn');
+    if (btn) btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
   window.addEventListener('resize', actualizarBarraMovil);
   window.addEventListener('scroll', actualizarBarraMovil, { passive: true });
