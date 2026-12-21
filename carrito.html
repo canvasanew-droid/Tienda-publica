@@ -120,8 +120,9 @@
   // Venezuela: "584141234567".
   const WHATSAPP_NUMBER = "584124405545";
 
-  const UMBRAL_MAYOR = 3;
-  const UMBRAL_GRAN_MAYOR = 10;
+  // Fallback wholesale thresholds used until catalogo_publico returns valid values.
+  let umbralMayor = 3;
+  let umbralGranMayor = 10;
 
   const contenido = document.getElementById('contenido');
 
@@ -141,19 +142,20 @@
     toast._timeoutId = setTimeout(function () { toast.classList.remove('visible'); }, 1400);
   }
 
-  // --- Misma regla de negocio que el panel interno: "mayor" aplica por
-  // línea si esa línea tiene 3+ unidades del mismo producto; "gran mayor"
-  // sube TODO el carrito si la suma total de unidades llega a 10. ---
+  // Same business rule as the internal panel: "mayor" applies per
+  // line when that line has umbralMayor or more units of the same
+  // product; "gran mayor" upgrades the whole cart when the total
+  // unit count reaches umbralGranMayor.
   function calcularCarrito(cart) {
     const totalUnidades = cart.reduce(function (sum, item) { return sum + item.cantidad; }, 0);
-    const granMayorActivo = totalUnidades >= UMBRAL_GRAN_MAYOR;
+    const granMayorActivo = totalUnidades >= umbralGranMayor;
 
     const lineas = cart.map(function (item) {
       let nivel, precioUnitario;
       if (granMayorActivo) {
         nivel = 'gran_mayor';
         precioUnitario = item.precio_gran_mayor;
-      } else if (item.cantidad >= UMBRAL_MAYOR) {
+      } else if (item.cantidad >= umbralMayor) {
         nivel = 'mayor';
         precioUnitario = item.precio_mayor;
       } else {
@@ -173,7 +175,50 @@
     return 'Detal';
   }
 
+  function esUmbralValido(valor) {
+    const numero = Number(valor);
+    return Number.isInteger(numero) && numero > 0;
+  }
+
+  // Snapshot the customer form so a redraw does not wipe typed values.
+  function leerDatosCliente() {
+    const nombreEl = document.getElementById('clienteNombre');
+    if (!nombreEl) {
+      return { nombre: '', telefono: '', entrega: '', direccion: '' };
+    }
+    const telefonoEl = document.getElementById('clienteTelefono');
+    const direccionEl = document.getElementById('clienteDireccion');
+    const entregaEl = contenido.querySelector('input[name="entrega"]:checked');
+    return {
+      nombre: nombreEl.value,
+      telefono: telefonoEl ? telefonoEl.value : '',
+      entrega: entregaEl ? entregaEl.value : '',
+      direccion: direccionEl ? direccionEl.value : ''
+    };
+  }
+
+  function restaurarDatosCliente(datos) {
+    if (!datos) return;
+    const nombreEl = document.getElementById('clienteNombre');
+    const telefonoEl = document.getElementById('clienteTelefono');
+    const direccionEl = document.getElementById('clienteDireccion');
+    const direccionBox = document.getElementById('direccionBox');
+    if (nombreEl) nombreEl.value = datos.nombre;
+    if (telefonoEl) telefonoEl.value = datos.telefono;
+    if (direccionEl) direccionEl.value = datos.direccion;
+    if (datos.entrega) {
+      contenido.querySelectorAll('input[name="entrega"]').forEach(function (radio) {
+        radio.checked = radio.value === datos.entrega;
+      });
+    }
+    if (direccionBox) {
+      const entregaActual = contenido.querySelector('input[name="entrega"]:checked');
+      direccionBox.style.display = entregaActual && entregaActual.value !== 'Retiro en tienda' ? 'block' : 'none';
+    }
+  }
+
   function render() {
+    const datosCliente = leerDatosCliente();
     const cart = leerCarrito();
 
     if (cart.length === 0) {
@@ -213,8 +258,8 @@
     });
 
     let avisoHtml = '';
-    if (!calculo.granMayorActivo && calculo.totalUnidades >= UMBRAL_GRAN_MAYOR - 3) {
-      const faltan = UMBRAL_GRAN_MAYOR - calculo.totalUnidades;
+    if (!calculo.granMayorActivo && calculo.totalUnidades >= umbralGranMayor - 3) {
+      const faltan = umbralGranMayor - calculo.totalUnidades;
       if (faltan > 0) {
         avisoHtml = '<div class="aviso-umbral">Agrega ' + faltan + ' unidad' + (faltan === 1 ? '' : 'es') + ' más (de cualquier producto) para desbloquear el precio de gran mayor en todo tu pedido.</div>';
       }
@@ -272,6 +317,44 @@
     });
 
     document.getElementById('finalizarBtn').addEventListener('click', finalizarPedido);
+
+    restaurarDatosCliente(datosCliente);
+  }
+
+  // Load live wholesale thresholds from the public catalog view.
+  // anon can SELECT catalogo_publico; config_precios is not readable here.
+  async function cargarUmbrales() {
+    const { data, error } = await supabaseClient
+      .from('catalogo_publico')
+      .select('umbral_mayor, umbral_gran_mayor')
+      .limit(1);
+
+    if (error || !data || data.length === 0) {
+      return;
+    }
+
+    const fila = data[0];
+    let cambio = false;
+
+    if (esUmbralValido(fila.umbral_mayor)) {
+      const nuevoMayor = Number(fila.umbral_mayor);
+      if (nuevoMayor !== umbralMayor) {
+        umbralMayor = nuevoMayor;
+        cambio = true;
+      }
+    }
+
+    if (esUmbralValido(fila.umbral_gran_mayor)) {
+      const nuevoGranMayor = Number(fila.umbral_gran_mayor);
+      if (nuevoGranMayor !== umbralGranMayor) {
+        umbralGranMayor = nuevoGranMayor;
+        cambio = true;
+      }
+    }
+
+    if (cambio) {
+      render();
+    }
   }
 
   // Traduce el error técnico de la base de datos ("Not enough available
@@ -357,6 +440,7 @@
   }
 
   render();
+  cargarUmbrales();
 </script>
 </body>
 </html>
