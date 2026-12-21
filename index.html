@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Anew Canvas Store: Maquillaje y Skincare</title>
+<link rel="icon" href="logo.png" />
 <meta name="description" content="Anew Canvas Store en Valencia, Venezuela. Productos 100% originales, delivery y pick up, y envíos nacionales." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -181,7 +182,10 @@
   .trust-card strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
   .trust-card span { font-size: 12px; color: var(--muted); line-height: 1.4; }
 
-  .section { margin-top: 34px; scroll-margin-top: 118px; }
+  .section, #inicio, #catalogo, #categorias, #novedades, #mayor, #marcas {
+    scroll-margin-top: 124px;
+  }
+  .section { margin-top: 34px; }
   .section-head {
     display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 14px;
   }
@@ -329,7 +333,7 @@
   .footer-brand img { width: 48px; height: 48px; border-radius: 12px; }
 
   .toast {
-    position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-10px);
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(10px);
     background: var(--ink); color: #fff; font-size: 13px; font-weight: 500; padding: 10px 18px;
     border-radius: 999px; z-index: 50; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease;
   }
@@ -416,6 +420,10 @@
     .wrap { padding-bottom: 110px; }
     .brand-name { font-size: 16px; white-space: normal; }
     .header-nav { padding-right: 16px; }
+    .section, #inicio, #catalogo, #categorias, #novedades, #mayor, #marcas {
+      scroll-margin-top: 184px;
+    }
+    .toast { bottom: 88px; }
   }
   @media (max-width: 520px) {
     .trust { grid-template-columns: 1fr; }
@@ -780,6 +788,10 @@
     });
   }
 
+  function imagenUtil(url) {
+    return Boolean(url) && url.indexOf('default_product_image') === -1;
+  }
+
   function precioNumero(valor) {
     const n = Number(valor);
     return Number.isFinite(n) ? n : 0;
@@ -923,10 +935,12 @@
       renderGrid();
     });
     pills.appendChild(todas);
+    let activePill = !categoriaActiva && !categoriasGrupo.length ? todas : null;
     categorias.forEach(function (cat) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'filter-pill' + (categoriaActiva === cat ? ' active' : '');
+      if (categoriaActiva === cat) activePill = btn;
       btn.textContent = cat;
       btn.addEventListener('click', function () {
         categoriaActiva = cat;
@@ -936,6 +950,10 @@
       });
       pills.appendChild(btn);
     });
+    if (activePill) {
+      const left = activePill.offsetLeft - (pills.clientWidth / 2) + (activePill.clientWidth / 2);
+      pills.scrollTo({ left: Math.max(0, left), behavior: 'auto' });
+    }
   }
 
   function renderCategoriasActivas() {
@@ -958,7 +976,7 @@
       const cat = item.principal.categoria;
       if (!cat) return;
       conteo[cat] = (conteo[cat] || 0) + 1;
-      if (!imagen[cat] && item.principal.imagen_url) imagen[cat] = item.principal.imagen_url;
+      if (!imagen[cat] && imagenUtil(item.principal.imagen_url)) imagen[cat] = item.principal.imagen_url;
     });
     const categorias = Object.keys(conteo).sort(function (a, b) {
       return conteo[b] - conteo[a] || a.localeCompare(b, 'es');
@@ -1088,7 +1106,7 @@
       .sort(function (a, b) { return Number(b.principal.producto_id) - Number(a.principal.producto_id); })
       .forEach(function (item) {
         const cat = item.principal.categoria || '';
-        if (!item.principal.imagen_url || vistos[cat] || picks.length >= 3) return;
+        if (!imagenUtil(item.principal.imagen_url) || vistos[cat] || picks.length >= 3) return;
         vistos[cat] = 1;
         picks.push(item.principal);
       });
