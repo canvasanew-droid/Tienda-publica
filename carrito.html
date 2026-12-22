@@ -337,7 +337,7 @@
         <p><strong>Valencia, Venezuela</strong></p>
         <p>RIF J-508074823</p>
         <p>Pick up en Centro Tarbes 138, del lado de la panadería</p>
-        <p>Delivery en Valencia y envíos nacionales por MRW</p>
+        <p>Delivery en Valencia y envíos nacionales por MRW o Zoom</p>
       </div>
       <div>
         <p><a href="https://www.instagram.com/anewcanvastore/" target="_blank" rel="noopener noreferrer">Instagram @anewcanvastore</a></p>
@@ -366,7 +366,8 @@
   const WHATSAPP_NUMBER = "584124405545";
   const ENTREGA_PICKUP = "Pick up en Centro Tarbes 138";
   const ENTREGA_DELIVERY = "Delivery en Valencia";
-  const ENTREGA_MRW = "Envío nacional por MRW";
+  const ENTREGA_MRW = "Envío nacional por MRW o Zoom";
+  const ENTREGA_MRW_ANTERIOR = "Envío nacional por MRW";
 
   let umbralMayor = 3;
   let umbralGranMayor = 10;
@@ -538,8 +539,12 @@
     };
   }
 
+  function esEnvioNacional(entrega) {
+    return entrega === ENTREGA_MRW || entrega === ENTREGA_MRW_ANTERIOR;
+  }
+
   function necesitaDireccion(entrega) {
-    return entrega === ENTREGA_DELIVERY || entrega === ENTREGA_MRW;
+    return entrega === ENTREGA_DELIVERY || esEnvioNacional(entrega);
   }
 
   function actualizarCajaDireccion() {
@@ -553,9 +558,9 @@
     if (entrega === ENTREGA_PICKUP) {
       direccionLabel.textContent = 'Notas para el pick up (opcional)';
       direccionEl.placeholder = 'Horario preferido u otra nota para retirar en tienda';
-    } else if (entrega === ENTREGA_MRW) {
-      direccionLabel.textContent = 'Datos de envío MRW';
-      direccionEl.placeholder = 'Agencia MRW, sucursal, cédula y teléfono de quien retira';
+    } else if (esEnvioNacional(entrega)) {
+      direccionLabel.textContent = 'Datos de envío nacional';
+      direccionEl.placeholder = 'Indica MRW o Zoom, agencia, ciudad, cédula y teléfono de quien retira';
     } else {
       direccionLabel.textContent = 'Dirección de delivery';
       direccionEl.placeholder = 'Dirección en Valencia y punto de referencia';
@@ -571,8 +576,9 @@
     if (telefonoEl) telefonoEl.value = datos.telefono;
     if (direccionEl) direccionEl.value = datos.direccion;
     if (datos.entrega) {
+      const entregaNormalizada = datos.entrega === ENTREGA_MRW_ANTERIOR ? ENTREGA_MRW : datos.entrega;
       contenido.querySelectorAll('input[name="entrega"]').forEach(function (radio) {
-        radio.checked = radio.value === datos.entrega;
+        radio.checked = radio.value === entregaNormalizada;
       });
     }
     actualizarCajaDireccion();
@@ -670,14 +676,14 @@
         '<div class="metodo-entrega">' +
           '<label class="entrega-card"><input type="radio" name="entrega" value="' + ENTREGA_DELIVERY + '" /> <span><strong>Delivery en Valencia</strong><span>Entrega local en Valencia.</span></span></label>' +
           '<label class="entrega-card"><input type="radio" name="entrega" value="' + ENTREGA_PICKUP + '" checked /> <span><strong>Pick up en Centro Tarbes 138</strong><span>Valencia, del lado de la panadería.</span></span></label>' +
-          '<label class="entrega-card"><input type="radio" name="entrega" value="' + ENTREGA_MRW + '" /> <span><strong>Envío nacional por MRW</strong><span>A toda Venezuela.</span></span></label>' +
+          '<label class="entrega-card"><input type="radio" name="entrega" value="' + ENTREGA_MRW + '" /> <span><strong>Envío nacional por MRW o Zoom</strong><span>A toda Venezuela. Indica la agencia y la ciudad.</span></span></label>' +
         '</div>' +
         '<div id="direccionBox">' +
           '<label for="clienteDireccion" id="direccionLabel">Notas para el pick up (opcional)</label>' +
           '<textarea id="clienteDireccion" placeholder="Horario preferido u otra nota para retirar en tienda"></textarea>' +
         '</div>' +
 
-        '<div class="note-box">Tu pedido queda reservado por 8 horas mientras coordinamos el pago por WhatsApp. Aceptamos Pago Móvil Mercantil y Banesco, y también pagos mixtos.</div>' +
+        '<div class="note-box">Tu pedido queda reservado por 8 horas mientras coordinamos el pago por WhatsApp. Aceptamos Pago Móvil (Mercantil, Banesco y BNC), Zelle, Zinli, Binance y divisas en efectivo, y también pagos mixtos.</div>' +
         '<button type="button" class="btn-whatsapp" id="finalizarBtn">Reservar pedido por WhatsApp</button>' +
         '<div id="formStatus"></div>' +
       '</aside>'

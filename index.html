@@ -331,6 +331,20 @@
   .skeleton-line { height: 11px; border-radius: 5px; margin: 11px 12px 0; }
   .skeleton-line.corta { width: 55%; margin-bottom: 13px; }
 
+  .reels-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  }
+  .reel-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .reel-card iframe {
+    width: 100%; min-height: 480px; border: 0; background: var(--soft);
+  }
+  .reel-body { padding: 12px 14px 14px; }
+  .reel-body strong { display: block; font-size: 14px; margin-bottom: 6px; }
+  .reel-body a { color: var(--wine); font-size: 13px; font-weight: 600; text-decoration: none; }
+
   .breadcrumb {
     display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
     font-size: 13px; color: var(--muted); margin: 0 0 14px;
@@ -461,6 +475,7 @@
   }
   @media (max-width: 1023px) {
     .grid, .cat-cards { grid-template-columns: repeat(3, 1fr); }
+    .reels-grid { grid-template-columns: repeat(2, 1fr); }
     .trust { grid-template-columns: 1fr 1fr; }
     .hero { grid-template-columns: 1fr; padding: 26px 22px; }
     .footer-inner { grid-template-columns: 1fr 1fr; }
@@ -470,6 +485,13 @@
     .search-box { grid-column: 1 / -1; order: 3; }
     .brand-tag { display: none; }
     .grid, .cat-cards { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .reels-grid {
+      display: flex; overflow-x: auto; gap: 12px; padding-bottom: 6px;
+      scroll-snap-type: x mandatory; scrollbar-width: none;
+    }
+    .reels-grid::-webkit-scrollbar { display: none; }
+    .reel-card { flex: 0 0 78%; scroll-snap-align: start; }
+    .reel-card iframe { min-height: 420px; }
     .catalog-toolbar { grid-template-columns: 1fr; }
     .mayor-grid, .info-grid, .footer-inner { grid-template-columns: 1fr; }
     .hero-collage {
@@ -561,6 +583,17 @@
       </section>
 
       <div id="carouselMount"></div>
+
+      <section class="section" id="instagramReels" hidden>
+        <div class="section-head">
+          <div>
+            <h2>Destacados en Instagram</h2>
+            <p>Mira lo más reciente de nuestra tiendita.</p>
+          </div>
+          <a class="text-link" href="https://www.instagram.com/anewcanvastore/" target="_blank" rel="noopener noreferrer">Ver Instagram</a>
+        </div>
+        <div class="reels-grid" id="reelsGrid"></div>
+      </section>
 
       <section class="section">
         <div class="section-head">
@@ -707,25 +740,93 @@
     document.getElementById('brandLink').href = 'index.html' + suffix + '#inicio';
   }
 
-  async function sincronizarTema() {
-    const fromUrl = new URLSearchParams(location.search).get('tema');
-    if (fromUrl && TEMAS_VALIDOS[fromUrl]) {
-      aplicarTema(fromUrl);
+  function parseInstagramItem(item) {
+    let url = '';
+    let titulo = '';
+    if (typeof item === 'string') {
+      url = item;
+    } else if (item && typeof item === 'object') {
+      url = item.url || item.enlace || '';
+      titulo = item.titulo || item.title || '';
+    }
+    const match = String(url).match(/instagram\.com\/(reel|reels|p)\/([A-Za-z0-9_-]+)(?:[/?#]|$)/i);
+    if (!match) return null;
+    const kind = match[1].toLowerCase() === 'p' ? 'p' : 'reel';
+    const shortcode = match[2];
+    return {
+      titulo: String(titulo || '').trim(),
+      url: 'https://www.instagram.com/' + kind + '/' + shortcode + '/',
+      embed: 'https://www.instagram.com/' + kind + '/' + shortcode + '/embed/'
+    };
+  }
+
+  function normalizarReels(valor) {
+    let lista = valor;
+    if (typeof lista === 'string') {
+      try { lista = JSON.parse(lista); } catch (e) { lista = []; }
+    }
+    if (!Array.isArray(lista)) return [];
+    const vistos = {};
+    const reels = [];
+    lista.forEach(function (item) {
+      const parsed = parseInstagramItem(item);
+      if (!parsed || vistos[parsed.embed] || reels.length >= 4) return;
+      vistos[parsed.embed] = 1;
+      reels.push(parsed);
+    });
+    return reels;
+  }
+
+  function reelsPreviewLocal() {
+    const raw = new URLSearchParams(location.search).get('reels');
+    if (!raw) return null;
+    return raw.split(',').map(function (parte) { return parte.trim(); }).filter(Boolean);
+  }
+
+  function renderInstagramReels(valor) {
+    const section = document.getElementById('instagramReels');
+    const grid = document.getElementById('reelsGrid');
+    if (!section || !grid) return;
+    const reels = normalizarReels(valor);
+    if (!reels.length) {
+      section.hidden = true;
+      grid.innerHTML = '';
       return;
     }
+    grid.innerHTML = '';
+    reels.forEach(function (reel) {
+      const card = document.createElement('article');
+      card.className = 'reel-card';
+      card.innerHTML =
+        '<iframe src="' + escapeHtml(reel.embed) + '" loading="lazy" title="' + escapeHtml(reel.titulo || 'Publicación de Instagram') + '" allowtransparency="true" allowfullscreen></iframe>' +
+        '<div class="reel-body">' +
+          (reel.titulo ? '<strong>' + escapeHtml(reel.titulo) + '</strong>' : '') +
+          '<a href="' + escapeHtml(reel.url) + '" target="_blank" rel="noopener noreferrer">Ver en Instagram</a>' +
+        '</div>';
+      grid.appendChild(card);
+    });
+    section.hidden = false;
+  }
+
+  async function sincronizarTema() {
+    const params = new URLSearchParams(location.search);
+    const fromUrl = params.get('tema');
+    const previewReels = reelsPreviewLocal();
+    if (fromUrl && TEMAS_VALIDOS[fromUrl]) aplicarTema(fromUrl);
     try {
       const { data, error } = await supabaseClient
         .from('config_tienda')
-        .select('tema')
+        .select('tema,instagram_reels')
         .eq('id', 1)
         .maybeSingle();
-      if (error || !data || !TEMAS_VALIDOS[data.tema]) {
-        aplicarTema('azul');
-        return;
+      if (!(fromUrl && TEMAS_VALIDOS[fromUrl])) {
+        if (error || !data || !TEMAS_VALIDOS[data.tema]) aplicarTema('azul');
+        else aplicarTema(data.tema);
       }
-      aplicarTema(data.tema);
+      renderInstagramReels(previewReels || (data && data.instagram_reels) || []);
     } catch (e) {
-      aplicarTema(temaActual() || 'azul');
+      if (!(fromUrl && TEMAS_VALIDOS[fromUrl])) aplicarTema(temaActual() || 'azul');
+      renderInstagramReels(previewReels || []);
     }
   }
 
@@ -1259,9 +1360,9 @@
         '<article class="info-card"><h3>Cómo pedir</h3><ul>' +
           '<li>Delivery en Valencia</li>' +
           '<li>Pick up en Centro Tarbes 138</li>' +
-          '<li>Envío nacional por MRW</li>' +
+          '<li>Envío nacional por MRW o Zoom</li>' +
         '</ul></article>' +
-        '<article class="info-card"><h3>Cómo pagar</h3><p>Aceptamos Pago Móvil Mercantil y Banesco, y también pagos mixtos. Coordinamos el pago por WhatsApp cuando reservas tu pedido.</p></article>' +
+        '<article class="info-card"><h3>Cómo pagar</h3><p>Aceptamos Pago Móvil (Mercantil, Banesco y BNC), Zelle, Zinli, Binance y divisas en efectivo, y también pagos mixtos. Coordinamos el pago por WhatsApp cuando reservas tu pedido.</p></article>' +
       '</div>' +
       '<div class="page-actions" style="margin-top:22px"><a class="btn btn-wine" href="#catalogo">Armar mi pedido al mayor</a></div>';
   }
