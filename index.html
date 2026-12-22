@@ -370,6 +370,7 @@
     font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: var(--wine);
   }
   .promo-cta { margin-top: auto; width: 100%; }
+  .promo-cta:disabled { opacity: .55; cursor: default; }
   .promo-empty {
     text-align: center; background: var(--surface); border: 1px solid var(--line);
     border-radius: 20px; padding: 36px 20px;
@@ -909,6 +910,13 @@
     return true;
   }
 
+  function idProductoPromo(valor) {
+    if (valor == null || valor === '') return null;
+    const numero = Number(valor);
+    if (!Number.isInteger(numero) || numero <= 0) return null;
+    return numero;
+  }
+
   function normalizarPromociones(valor) {
     let lista = valor;
     if (typeof lista === 'string') {
@@ -921,6 +929,7 @@
       const titulo = textoLimpio(item.titulo);
       if (!titulo) return;
       items.push({
+        producto_id: idProductoPromo(item.producto_id),
         titulo: titulo,
         badge: textoLimpio(item.badge),
         precio: textoLimpio(item.precio),
@@ -936,31 +945,95 @@
     return promocionesActivasFlag === true && promocionesItems.length > 0;
   }
 
-  function destinoPromocion(item) {
-    const enlace = item.enlace;
+  function catalogoPromoResuelto() {
+    return catalogoListo || catalogoError;
+  }
+
+  function buscarProductoCatalogo(productoId) {
+    const id = idProductoPromo(productoId);
+    if (!id || !todasLasVariantes.length) return null;
+    const tonos = todasLasVariantes.filter(function (variante) {
+      return Number(variante.producto_id) === id;
+    });
+    if (!tonos.length) return null;
+    return { principal: tonos[0], tonos: tonos };
+  }
+
+  function productoVinculadoPromo(item) {
+    if (!item || !item.producto_id || !catalogoListo) return null;
+    return buscarProductoCatalogo(item.producto_id);
+  }
+
+  function imagenPromoResuelta(item, producto) {
+    if (item.imagen_url) return item.imagen_url;
+    if (producto) return urlImagenPromo(producto.principal.imagen_url);
+    return '';
+  }
+
+  function precioPromoResuelto(item, producto) {
+    if (item.precio) return item.precio;
+    if (producto) return formatoUsd(producto.principal.precio_detal);
+    return '';
+  }
+
+  function enlacePromocionExplicito(item) {
+    const enlace = textoLimpio(item && item.enlace);
     if (enlace.charAt(0) === '#' && hashInternoValido(enlace)) {
-      return { href: enlace, label: 'Ver promoción', externo: false };
+      return { tipo: 'enlace', href: enlace, label: 'Ver promoción', externo: false };
     }
     if (/^https?:\/\//i.test(enlace) && urlHttpValida(enlace)) {
-      return { href: enlace, label: 'Ver promoción', externo: true };
+      return { tipo: 'enlace', href: enlace, label: 'Ver promoción', externo: true };
     }
-    const texto = '¡Hola! Me interesa la promoción: ' + item.titulo;
+    return null;
+  }
+
+  function destinoWhatsAppPromo(titulo, label) {
+    const texto = '¡Hola! Me interesa la promoción: ' + titulo;
     return {
+      tipo: 'enlace',
       href: 'https://wa.me/584124405545?text=' + encodeURIComponent(texto),
-      label: 'Preguntar por WhatsApp',
+      label: label,
       externo: true
     };
+  }
+
+  function destinoPromocion(item) {
+    return enlacePromocionExplicito(item) || destinoWhatsAppPromo(item.titulo, 'Preguntar por WhatsApp');
+  }
+
+  function accionPromocion(item) {
+    const enlace = enlacePromocionExplicito(item);
+    if (enlace) return enlace;
+
+    if (item.producto_id) {
+      if (!catalogoPromoResuelto()) {
+        return { tipo: 'espera', label: 'Cargando...' };
+      }
+      const producto = productoVinculadoPromo(item);
+      if (producto) {
+        if (producto.tonos.length === 1) {
+          return { tipo: 'carrito', label: 'Agregar al carrito', producto: producto };
+        }
+        return { tipo: 'tonos', label: 'Elegir tono', producto: producto };
+      }
+      return destinoWhatsAppPromo(item.titulo, 'Consultar disponibilidad');
+    }
+
+    return destinoPromocion(item);
   }
 
   function crearTarjetaPromo(item) {
     const card = document.createElement('article');
     card.className = 'promo-card';
+    const producto = productoVinculadoPromo(item);
+    const imagenUrl = imagenPromoResuelta(item, producto);
+    const precio = precioPromoResuelto(item, producto);
 
-    if (item.imagen_url) {
+    if (imagenUrl) {
       const media = document.createElement('div');
       media.className = 'promo-media';
       const img = document.createElement('img');
-      img.src = item.imagen_url;
+      img.src = imagenUrl;
       img.alt = item.titulo;
       img.loading = 'lazy';
       img.addEventListener('error', function () {
@@ -985,7 +1058,7 @@
 
     const body = document.createElement('div');
     body.className = 'promo-body';
-    if (item.badge && !item.imagen_url) {
+    if (item.badge && !imagenUrl) {
       const badge = document.createElement('span');
       badge.className = 'promo-badge';
       badge.textContent = item.badge;
@@ -1000,23 +1073,44 @@
       desc.textContent = item.descripcion;
       body.appendChild(desc);
     }
-    if (item.precio) {
+    if (precio) {
       const price = document.createElement('div');
       price.className = 'promo-price';
-      price.textContent = item.precio;
+      price.textContent = precio;
       body.appendChild(price);
     }
 
-    const destino = destinoPromocion(item);
-    const cta = document.createElement('a');
-    cta.className = 'btn btn-wine promo-cta';
-    cta.href = destino.href;
-    cta.textContent = destino.label;
-    if (destino.externo) {
-      cta.target = '_blank';
-      cta.rel = 'noopener noreferrer';
+    const accion = accionPromocion(item);
+    if (accion.tipo === 'enlace') {
+      const cta = document.createElement('a');
+      cta.className = 'btn btn-wine promo-cta';
+      cta.href = accion.href;
+      cta.textContent = accion.label;
+      if (accion.externo) {
+        cta.target = '_blank';
+        cta.rel = 'noopener noreferrer';
+      }
+      body.appendChild(cta);
+    } else {
+      const cta = document.createElement('button');
+      cta.type = 'button';
+      cta.className = 'btn btn-wine promo-cta';
+      cta.textContent = accion.label;
+      if (accion.tipo === 'espera') {
+        cta.disabled = true;
+      } else if (accion.tipo === 'carrito') {
+        const variante = accion.producto.tonos[0];
+        cta.disabled = !puedeAgregar(variante);
+        cta.addEventListener('click', function () {
+          cambiarCantidadCarrito(variante, 1);
+        });
+      } else if (accion.tipo === 'tonos') {
+        cta.addEventListener('click', function () {
+          abrirSheet(accion.producto.tonos);
+        });
+      }
+      body.appendChild(cta);
     }
-    body.appendChild(cta);
     card.appendChild(body);
     return card;
   }
@@ -1049,6 +1143,12 @@
     if (activas) pintarGridPromociones(gridHome);
     else if (gridHome) gridHome.innerHTML = '';
     actualizarNavActiva(rutaActual);
+  }
+
+  function refrescarPromociones() {
+    if (!configPromosListo) return;
+    actualizarVisibilidadPromociones();
+    if (rutaActual.name === 'promociones') renderPromociones();
   }
 
   function aplicarConfigPromociones(data) {
@@ -1208,6 +1308,7 @@
       }
     }
     guardarCarrito(cart);
+    refrescarPromociones();
   }
 
   function cantidadEnCarrito(varianteId) {
@@ -1968,6 +2069,7 @@
     if (error) {
       catalogoError = true;
       catalogoListo = false;
+      refrescarPromociones();
       renderRuta();
       return;
     }
@@ -1982,6 +2084,8 @@
     homeConstruido = false;
     actualizarMayorTextos();
     construirHome();
+    // Re-render linked promo cards now that catalogo_publico lookups can resolve.
+    refrescarPromociones();
     renderRuta();
     actualizarBarraCarrito(leerCarrito());
   }
