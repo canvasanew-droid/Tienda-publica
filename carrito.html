@@ -398,9 +398,9 @@
     document.getElementById('brandTag').textContent = frase;
     document.getElementById('footerTag').textContent = frase;
     const suffix = sufijoTema();
-    document.getElementById('brandLink').href = 'index.html' + suffix;
-    document.getElementById('seguirLink').href = 'index.html' + suffix;
-    document.getElementById('footerCatalogLink').href = 'index.html' + suffix;
+    document.getElementById('brandLink').href = 'index.html' + suffix + '#inicio';
+    document.getElementById('seguirLink').href = 'index.html' + suffix + '#catalogo';
+    document.getElementById('footerCatalogLink').href = 'index.html' + suffix + '#catalogo';
   }
 
   async function sincronizarTema() {
@@ -715,7 +715,7 @@
   function render() {
     const datosCliente = leerDatosCliente();
     const cart = leerCarrito();
-    const catalogHref = 'index.html' + sufijoTema();
+    const catalogHref = 'index.html' + sufijoTema() + '#catalogo';
 
     if (cart.length === 0) {
       contenido.innerHTML =

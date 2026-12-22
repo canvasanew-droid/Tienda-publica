@@ -50,7 +50,7 @@
   }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: auto; }
   body {
     margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
     font-family: 'Inter', sans-serif;
@@ -93,13 +93,18 @@
 
   .search-box { position: relative; }
   .search-box input {
-    width: 100%; padding: 12px 16px 12px 42px; border: 1.5px solid var(--line);
+    width: 100%; padding: 12px 92px 12px 42px; border: 1.5px solid var(--line);
     border-radius: 999px; background: var(--bg); color: var(--ink); font-size: 14px;
   }
   .search-box input:focus { outline: none; border-color: var(--wine); background: var(--surface); }
   .search-box svg {
     position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-    width: 16px; height: 16px; color: var(--muted);
+    width: 16px; height: 16px; color: var(--muted); pointer-events: none;
+  }
+  .search-go {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    border: none; background: var(--wine); color: #fff; border-radius: 999px;
+    padding: 7px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
   }
 
   .cart-btn {
@@ -125,6 +130,9 @@
     color: var(--ink); padding: 7px 12px; border-radius: 999px;
   }
   .header-nav a:hover, .header-nav a:focus-visible { background: var(--soft); color: var(--wine); }
+  .header-nav a.active {
+    background: var(--wine); color: #fff;
+  }
 
   .wrap { padding: 20px 0 80px; }
   .hero {
@@ -154,6 +162,9 @@
   .btn-light { background: #fff; color: var(--wine-dark); }
   .btn-ghost { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.45); }
   .btn-wine { background: var(--wine); color: #fff; }
+  .btn-outline {
+    background: var(--surface); color: var(--wine); border: 1.5px solid var(--line);
+  }
   .hero-collage {
     display: grid; grid-template-columns: 1.1fr .9fr; grid-template-rows: 140px 140px;
     gap: 12px; min-height: 292px;
@@ -182,9 +193,6 @@
   .trust-card strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
   .trust-card span { font-size: 12px; color: var(--muted); line-height: 1.4; }
 
-  .section, #inicio, #catalogo, #categorias, #novedades, #mayor, #marcas {
-    scroll-margin-top: 124px;
-  }
   .section { margin-top: 34px; }
   .section-head {
     display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 14px;
@@ -205,8 +213,8 @@
   }
   .cat-strip::-webkit-scrollbar { display: none; }
   .cat-chip {
-    flex: 0 0 auto; width: 92px; background: none; border: none; cursor: pointer;
-    scroll-snap-align: start; color: var(--ink); padding: 0;
+    flex: 0 0 auto; width: 104px; background: none; border: none; cursor: pointer;
+    scroll-snap-align: start; color: var(--ink); padding: 0; text-decoration: none;
   }
   .cat-chip .thumb {
     display: block; width: 78px; height: 78px; margin: 0 auto 8px; border-radius: 50%;
@@ -219,7 +227,6 @@
     display: block; font-size: 12px; font-weight: 600; line-height: 1.25;
     min-height: 30px; overflow: hidden;
   }
-  .cat-chip { width: 104px; }
   .cat-chip .cat-count { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
 
   .carousel-block { margin-top: 28px; }
@@ -255,6 +262,7 @@
   .brand-pill {
     border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
     border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    text-decoration: none;
   }
   .brand-pill.active, .brand-pill:hover { border-color: var(--wine); color: var(--wine); background: var(--soft); }
 
@@ -309,6 +317,7 @@
     width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--wine); color: #fff;
     font-size: 18px; line-height: 1; cursor: pointer; flex-shrink: 0;
   }
+  .quick-add:disabled { opacity: .4; cursor: default; }
 
   .empty-msg, .load-msg {
     text-align: center; color: var(--muted); padding: 36px 16px; grid-column: 1 / -1;
@@ -321,6 +330,57 @@
   .skeleton-img { width: 100%; aspect-ratio: 1; }
   .skeleton-line { height: 11px; border-radius: 5px; margin: 11px 12px 0; }
   .skeleton-line.corta { width: 55%; margin-bottom: 13px; }
+
+  .breadcrumb {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    font-size: 13px; color: var(--muted); margin: 0 0 14px;
+  }
+  .breadcrumb a { color: var(--wine); text-decoration: none; font-weight: 600; }
+  .page-head { margin-bottom: 18px; }
+  .page-head h1 {
+    font-family: 'Fraunces', serif; font-weight: 600; font-size: clamp(28px, 4vw, 40px);
+    margin: 0 0 6px;
+  }
+  .page-head p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .page-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+
+  .cat-cards {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  }
+  .cat-card {
+    display: flex; flex-direction: column; text-decoration: none; color: inherit;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .cat-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px var(--shadow); }
+  .cat-card img { width: 100%; aspect-ratio: 1.15; object-fit: cover; background: var(--line); }
+  .cat-card .cat-card-body { padding: 12px 14px 14px; }
+  .cat-card strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  .cat-card span { font-size: 12.5px; color: var(--muted); }
+
+  .cta-banner {
+    margin-top: 36px; background:
+      radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--gold) 28%, transparent), transparent 28%),
+      linear-gradient(135deg, var(--wine) 0%, var(--wine-dark) 100%);
+    color: #fff; border-radius: 24px; padding: 28px 28px 26px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    box-shadow: 0 16px 32px var(--shadow);
+  }
+  .cta-banner h2 { font-family: 'Fraunces', serif; margin: 0 0 6px; font-size: 26px; }
+  .cta-banner p { margin: 0; opacity: .92; font-size: 14.5px; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+  .info-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px;
+  }
+  .info-card h3 { font-family: 'Fraunces', serif; margin: 0 0 10px; font-size: 20px; }
+  .info-card p, .info-card li { color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .info-card ul { margin: 0; padding-left: 18px; }
+  .info-card li + li { margin-top: 6px; }
+  .example-list { display: grid; gap: 10px; margin-top: 18px; }
+  .example-card {
+    background: var(--soft); border-radius: 16px; padding: 14px 16px; font-size: 14px; line-height: 1.5;
+  }
 
   .site-footer {
     background: var(--wine-dark); color: #fff; padding: 36px 0 28px; margin-top: 20px;
@@ -388,6 +448,8 @@
   .cart-bar .izq { font-size: 13px; opacity: .9; }
   .cart-bar .der { font-family: 'Fraunces', serif; font-size: 16px; font-weight: 600; }
 
+  [hidden] { display: none !important; }
+
   @keyframes shimmer { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
 
   @media (min-width: 900px) {
@@ -398,7 +460,7 @@
     .overlay.open .sheet { transform: translateY(0) scale(1); opacity: 1; }
   }
   @media (max-width: 1023px) {
-    .grid { grid-template-columns: repeat(3, 1fr); }
+    .grid, .cat-cards { grid-template-columns: repeat(3, 1fr); }
     .trust { grid-template-columns: 1fr 1fr; }
     .hero { grid-template-columns: 1fr; padding: 26px 22px; }
     .footer-inner { grid-template-columns: 1fr 1fr; }
@@ -407,9 +469,9 @@
     .header-main { grid-template-columns: 1fr auto; }
     .search-box { grid-column: 1 / -1; order: 3; }
     .brand-tag { display: none; }
-    .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid, .cat-cards { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .catalog-toolbar { grid-template-columns: 1fr; }
-    .mayor-grid, .footer-inner { grid-template-columns: 1fr; }
+    .mayor-grid, .info-grid, .footer-inner { grid-template-columns: 1fr; }
     .hero-collage {
       grid-template-columns: 1.2fr .8fr; grid-template-rows: 92px 92px; min-height: 196px;
     }
@@ -420,10 +482,9 @@
     .wrap { padding-bottom: 110px; }
     .brand-name { font-size: 16px; white-space: normal; }
     .header-nav { padding-right: 16px; }
-    .section, #inicio, #catalogo, #categorias, #novedades, #mayor, #marcas {
-      scroll-margin-top: 184px;
-    }
     .toast { bottom: 88px; }
+    .cta-banner { flex-direction: column; align-items: flex-start; padding: 22px; }
+    .cta-banner h2 { font-size: 22px; }
   }
   @media (max-width: 520px) {
     .trust { grid-template-columns: 1fr; }
@@ -442,10 +503,11 @@
           <span class="brand-tag" id="brandTag">Tu tiendita azul de confianza</span>
         </span>
       </a>
-      <label class="search-box">
+      <form class="search-box" id="searchForm" role="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
         <input type="search" id="searchInput" placeholder="Buscar productos, marcas o categorías..." autocomplete="off" />
-      </label>
+        <button type="submit" class="search-go">Buscar</button>
+      </form>
       <a class="cart-btn" id="cartLink" href="carrito.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H7"></path></svg>
         <span>Carrito</span>
@@ -453,110 +515,73 @@
       </a>
     </div>
     <nav class="header-nav" aria-label="Navegación principal">
-      <a href="#inicio">Inicio</a>
-      <a href="#categorias">Categorías</a>
-      <a href="#novedades">Novedades</a>
-      <a href="#mayor">Mayor</a>
-      <a href="#catalogo">Catálogo</a>
+      <a href="#inicio" data-nav="inicio">Inicio</a>
+      <a href="#categorias" data-nav="categorias">Categorías</a>
+      <a href="#novedades" data-nav="novedades">Novedades</a>
+      <a href="#mayor" data-nav="mayor">Mayor</a>
+      <a href="#catalogo" data-nav="catalogo">Catálogo</a>
     </nav>
   </header>
 
-  <main class="wrap" id="inicio">
-    <section class="hero" aria-label="Presentación de la tienda">
-      <div>
-        <div class="hero-kicker" id="heroKicker">Tu tiendita azul de confianza</div>
-        <h1>¡Eres una obra de arte única e irrepetible!</h1>
-        <p>Maquillaje y skincare 100% originales, con delivery y pick up en Valencia y envíos nacionales a toda Venezuela. Elige tu precio según tu escala: detal, mayor o gran mayor.</p>
-        <div class="hero-actions">
-          <a class="btn btn-light" href="#catalogo">Explorar catálogo</a>
-          <a class="btn btn-ghost" href="#mayor">Precios al mayor</a>
-        </div>
-      </div>
-      <div class="hero-collage" id="heroCollage">
-        <figure></figure><figure></figure><figure></figure>
-      </div>
-    </section>
-
-    <section class="trust" aria-label="Beneficios de comprar aquí">
-      <article class="trust-card"><div class="trust-icon">✦</div><div><strong>100% Originales</strong><span>Maquillaje y cuidado de la piel auténticos.</span></div></article>
-      <article class="trust-card"><div class="trust-icon">⌂</div><div><strong>Delivery y pick up</strong><span>En Valencia, con retiro o entrega local.</span></div></article>
-      <article class="trust-card"><div class="trust-icon">✈</div><div><strong>Envíos a toda Venezuela</strong><span>Despachos nacionales con las agencias de siempre.</span></div></article>
-      <article class="trust-card"><div class="trust-icon">%</div><div><strong>Precios al mayor</strong><span>Mejor tarifa desde 3 unidades y gran mayor en tu pedido.</span></div></article>
-    </section>
-
-    <section class="section" id="categorias">
-      <div class="section-head">
+  <main class="wrap">
+    <div id="viewInicio">
+      <section class="hero" aria-label="Presentación de la tienda">
         <div>
-          <h2>Categorías</h2>
-          <p>Toca una categoría para filtrar el catálogo.</p>
+          <div class="hero-kicker" id="heroKicker">Tu tiendita azul de confianza</div>
+          <h1>¡Eres una obra de arte única e irrepetible!</h1>
+          <p>Maquillaje y skincare 100% originales, con delivery y pick up en Valencia y envíos nacionales a toda Venezuela. Elige tu precio según tu escala: detal, mayor o gran mayor.</p>
+          <div class="hero-actions">
+            <a class="btn btn-light" href="#catalogo">Explorar catálogo</a>
+            <a class="btn btn-ghost" href="#mayor">Precios al mayor</a>
+          </div>
         </div>
-        <a class="text-link" href="#catalogo">Ver catálogo</a>
-      </div>
-      <div class="cat-strip-wrap">
-        <div class="cat-strip" id="catStrip"></div>
-      </div>
-    </section>
+        <div class="hero-collage" id="heroCollage">
+          <figure></figure><figure></figure><figure></figure>
+        </div>
+      </section>
 
-    <div id="carouselMount"></div>
+      <section class="trust" aria-label="Beneficios de comprar aquí">
+        <article class="trust-card"><div class="trust-icon">✦</div><div><strong>100% Originales</strong><span>Maquillaje y cuidado de la piel auténticos.</span></div></article>
+        <article class="trust-card"><div class="trust-icon">⌂</div><div><strong>Delivery y pick up</strong><span>En Valencia, con retiro o entrega local.</span></div></article>
+        <article class="trust-card"><div class="trust-icon">✈</div><div><strong>Envíos a toda Venezuela</strong><span>Despachos nacionales con las agencias de siempre.</span></div></article>
+        <article class="trust-card"><div class="trust-icon">%</div><div><strong>Precios al mayor</strong><span>Mejor tarifa desde 3 unidades y gran mayor en tu pedido.</span></div></article>
+      </section>
 
-    <section class="section" id="mayor">
-      <div class="section-head">
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>Categorías</h2>
+            <p>Toca una categoría para abrir su vitrina.</p>
+          </div>
+          <a class="text-link" href="#categorias">Ver todas</a>
+        </div>
+        <div class="cat-strip-wrap">
+          <div class="cat-strip" id="catStrip"></div>
+        </div>
+      </section>
+
+      <div id="carouselMount"></div>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2>Marcas destacadas</h2>
+            <p>Entra a la vitrina de cada marca.</p>
+          </div>
+        </div>
+        <div class="brand-strip" id="brandStrip"></div>
+      </section>
+
+      <section class="cta-banner">
         <div>
-          <h2>Precios al mayor</h2>
-          <p>El descuento se aplica solo en el carrito, según la cantidad.</p>
+          <h2 id="ctaTitulo">Explora el catálogo completo</h2>
+          <p>Cuando quieras verlo todo junto, aquí tienes la vitrina completa con filtros y búsqueda.</p>
         </div>
-      </div>
-      <div class="mayor-grid">
-        <article class="mayor-card">
-          <span class="label">Mayor</span>
-          <h3 id="mayorTitulo">3 o más del mismo producto</h3>
-          <p id="mayorTexto">Si agregas 3 o más unidades del mismo producto o tono, esa línea pasa a precio de mayor.</p>
-        </article>
-        <article class="mayor-card">
-          <span class="label">Gran mayor</span>
-          <h3 id="granMayorTitulo">10 o más en todo el carrito</h3>
-          <p id="granMayorTexto">Si sumas 10 o más unidades mixtas en todo el carrito, todo el pedido toma precio de gran mayor.</p>
-        </article>
-      </div>
-    </section>
+        <a class="btn btn-light" href="#catalogo" id="ctaCatalogo">Explorar los 218 productos del catálogo</a>
+      </section>
+    </div>
 
-    <section class="section" id="marcas">
-      <div class="section-head">
-        <div>
-          <h2>Marcas destacadas</h2>
-          <p>Filtra el catálogo por las marcas con más productos.</p>
-        </div>
-      </div>
-      <div class="brand-strip" id="brandStrip"></div>
-    </section>
-
-    <section class="section" id="catalogo">
-      <div class="section-head">
-        <div>
-          <h2>Catálogo</h2>
-          <p>Todos los productos visibles, con precios en dólares.</p>
-        </div>
-      </div>
-      <div class="filter-pills" id="filterPills"></div>
-      <div class="catalog-toolbar">
-        <div></div>
-        <select id="brandSelect" aria-label="Filtrar por marca">
-          <option value="">Todas las marcas</option>
-        </select>
-        <select id="sortSelect" aria-label="Ordenar productos">
-          <option value="novedades">Destacados / Novedades</option>
-          <option value="precio-asc">Menor precio</option>
-          <option value="precio-desc">Mayor precio</option>
-          <option value="az">A-Z</option>
-        </select>
-      </div>
-      <div class="active-filters" id="activeFilters">
-        <span id="activeFiltersText"></span>
-        <button type="button" id="clearFiltersBtn">Limpiar filtros</button>
-      </div>
-      <p class="catalog-count" id="catalogCount">Cargando productos...</p>
-      <div class="grid" id="grid"></div>
-    </section>
+    <div id="viewPagina" hidden></div>
   </main>
 
   <footer class="site-footer">
@@ -580,6 +605,7 @@
       <div>
         <p><a href="https://www.instagram.com/anewcanvastore/" target="_blank" rel="noopener noreferrer">Instagram @anewcanvastore</a></p>
         <p><a href="https://wa.me/584124405545" target="_blank" rel="noopener noreferrer">WhatsApp 0412-4405545</a></p>
+        <p><a href="#catalogo">Explorar catálogo</a></p>
         <p><a href="carrito.html" id="footerCartLink">Ver carrito</a></p>
       </div>
     </div>
@@ -621,8 +647,14 @@
     { id: 'ojos', title: 'Ojos y rubores', subtitle: 'Mirada, cejas y un toque de color.', type: 'cats', cats: OJOS_CATS },
     { id: 'kits', title: 'Kits y combos', subtitle: 'Sets listos para regalar o consentirte.', type: 'cats', cats: ['Kits y combos'] }
   ];
+  const COLECCIONES = {
+    skincare: { slug: 'skincare', title: 'Skincare', subtitle: 'Mascarillas, cremas, serums y cuidado facial.', cats: SKINCARE_CATS },
+    'ojos-y-rubores': { slug: 'ojos-y-rubores', title: 'Ojos y rubores', subtitle: 'Mirada, cejas y un toque de color.', cats: OJOS_CATS },
+    ojos: { slug: 'ojos-y-rubores', title: 'Ojos y rubores', subtitle: 'Mirada, cejas y un toque de color.', cats: OJOS_CATS }
+  };
 
-  const gridEl = document.getElementById('grid');
+  const viewInicio = document.getElementById('viewInicio');
+  const viewPagina = document.getElementById('viewPagina');
   const searchInput = document.getElementById('searchInput');
   const overlay = document.getElementById('overlay');
   const cartBar = document.getElementById('cartBar');
@@ -631,13 +663,19 @@
   const cartBadge = document.getElementById('cartBadge');
 
   let todasLasVariantes = [];
+  let catalogoListo = false;
+  let catalogoError = false;
   let umbralMayor = 3;
   let umbralGranMayor = 10;
-  let categoriaActiva = '';
-  let categoriasGrupo = [];
-  let grupoEtiqueta = '';
-  let marcaActiva = '';
-  let ordenActivo = 'novedades';
+  let rutaActual = { name: 'inicio', valor: '' };
+  let filtroCategoriaVista = '';
+  let filtroMarcaVista = '';
+  let ordenVista = 'novedades';
+  let busquedaTimer = null;
+  let ignorarInputBusqueda = false;
+  let homeConstruido = false;
+
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   function temaActual() {
     return document.documentElement.dataset.theme || 'azul';
@@ -649,6 +687,11 @@
     return 'Tu tiendita azul de confianza';
   }
 
+  function sufijoTema() {
+    const preview = new URLSearchParams(location.search).get('tema');
+    return preview && TEMAS_VALIDOS[preview] ? ('?tema=' + encodeURIComponent(preview)) : '';
+  }
+
   function aplicarTema(tema) {
     const valor = TEMAS_VALIDOS[tema] ? tema : 'azul';
     document.documentElement.dataset.theme = valor;
@@ -657,11 +700,11 @@
     document.getElementById('brandTag').textContent = frase;
     document.getElementById('heroKicker').textContent = frase;
     document.getElementById('footerTag').textContent = frase;
-    const preview = new URLSearchParams(location.search).get('tema');
-    const suffix = preview && TEMAS_VALIDOS[preview] ? ('?tema=' + encodeURIComponent(preview)) : '';
+    const suffix = sufijoTema();
     document.getElementById('cartLink').href = 'carrito.html' + suffix;
     document.getElementById('cartBar').href = 'carrito.html' + suffix;
     document.getElementById('footerCartLink').href = 'carrito.html' + suffix;
+    document.getElementById('brandLink').href = 'index.html' + suffix + '#inicio';
   }
 
   async function sincronizarTema() {
@@ -703,15 +746,6 @@
     toast._timeoutId = setTimeout(function () { toast.classList.remove('visible'); }, 1400);
   }
 
-  function mostrarEsqueleto() {
-    let html = '';
-    for (let i = 0; i < 8; i++) {
-      html += '<div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div><div class="skeleton-line corta"></div></div>';
-    }
-    gridEl.innerHTML = html;
-  }
-  mostrarEsqueleto();
-
   function leerCarrito() {
     try { return JSON.parse(localStorage.getItem('carrito') || '[]'); }
     catch (e) { return []; }
@@ -734,7 +768,22 @@
     cartBarTotal.textContent = '$' + total.toFixed(2);
   }
 
+  function stockDisponible(variante) {
+    const stock = Number(variante && variante.stock_disponible);
+    return Number.isFinite(stock) ? stock : null;
+  }
+
+  function puedeAgregar(variante) {
+    const stock = stockDisponible(variante);
+    if (stock == null) return true;
+    return cantidadEnCarrito(variante.variante_id) < stock;
+  }
+
   function cambiarCantidadCarrito(variante, delta) {
+    if (delta > 0 && !puedeAgregar(variante)) {
+      mostrarToast('Ya llegaste al stock disponible');
+      return;
+    }
     const cart = leerCarrito();
     const idx = cart.findIndex(function (item) { return item.variante_id === variante.variante_id; });
 
@@ -752,6 +801,7 @@
           precio_gran_mayor: variante.precio_gran_mayor,
           umbral_mayor: variante.umbral_mayor,
           umbral_gran_mayor: variante.umbral_gran_mayor,
+          stock_disponible: variante.stock_disponible,
           cantidad: delta
         });
         mostrarToast('Agregado al carrito');
@@ -806,30 +856,132 @@
     return Number.isInteger(numero) && numero > 0;
   }
 
-  function scrollToCatalogo() {
-    document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  function hashCategoria(nombre) {
+    return '#categoria/' + encodeURIComponent(nombre);
+  }
+  function hashMarca(nombre) {
+    return '#marca/' + encodeURIComponent(nombre);
+  }
+  function hashBusqueda(termino) {
+    return '#buscar/' + encodeURIComponent(termino);
   }
 
-  function hayFiltrosActivos() {
-    return Boolean(categoriaActiva || categoriasGrupo.length || marcaActiva || searchInput.value.trim());
+  function decodificarParte(valor) {
+    try { return decodeURIComponent(valor || ''); }
+    catch (e) { return valor || ''; }
   }
 
-  function actualizarIndicadorFiltros(total) {
-    const box = document.getElementById('activeFilters');
-    const text = document.getElementById('activeFiltersText');
-    const partes = [];
-    if (grupoEtiqueta) partes.push(grupoEtiqueta);
-    else if (categoriaActiva) partes.push(categoriaActiva);
-    if (marcaActiva) partes.push(marcaActiva);
-    if (searchInput.value.trim()) partes.push('Búsqueda: ' + searchInput.value.trim());
-    if (!partes.length) {
-      box.classList.remove('visible');
-      text.textContent = '';
-    } else {
-      box.classList.add('visible');
-      text.textContent = 'Filtros activos: ' + partes.join(' · ');
+  function parseRuta() {
+    const hash = (location.hash || '').replace(/^#/, '');
+    if (!hash || hash === 'inicio') return { name: 'inicio', valor: '' };
+    const slash = hash.indexOf('/');
+    const head = slash === -1 ? hash : hash.slice(0, slash);
+    const rest = slash === -1 ? '' : decodificarParte(hash.slice(slash + 1));
+    if (head === 'categorias') return { name: 'categorias', valor: '' };
+    if (head === 'categoria' && rest) return { name: 'categoria', valor: rest };
+    if (head === 'coleccion' && rest) return { name: 'coleccion', valor: rest };
+    if (head === 'novedades') return { name: 'novedades', valor: '' };
+    if (head === 'mayor') return { name: 'mayor', valor: '' };
+    if (head === 'marca' && rest) return { name: 'marca', valor: rest };
+    if (head === 'catalogo') return { name: 'catalogo', valor: '' };
+    if (head === 'buscar') return { name: 'buscar', valor: rest };
+    return { name: 'inicio', valor: '' };
+  }
+
+  function mismaRuta(a, b) {
+    return a.name === b.name && a.valor === b.valor;
+  }
+
+  function irA(hash) {
+    const destino = hash.charAt(0) === '#' ? hash : '#' + hash;
+    if ((location.hash || '#inicio') === destino || (!location.hash && destino === '#inicio')) {
+      renderRuta();
+      return;
     }
-    document.getElementById('catalogCount').textContent = total + (total === 1 ? ' producto' : ' productos');
+    location.hash = destino;
+  }
+
+  function scrollArriba() {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }
+
+  function navActivaPara(ruta) {
+    if (ruta.name === 'inicio') return 'inicio';
+    if (ruta.name === 'categorias' || ruta.name === 'categoria') return 'categorias';
+    if (ruta.name === 'novedades') return 'novedades';
+    if (ruta.name === 'mayor') return 'mayor';
+    return 'catalogo';
+  }
+
+  function actualizarNavActiva(ruta) {
+    const activa = navActivaPara(ruta);
+    document.querySelectorAll('.header-nav a').forEach(function (link) {
+      const on = link.dataset.nav === activa;
+      link.classList.toggle('active', on);
+      if (on) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  function actualizarTitulo(ruta) {
+    let extra = 'Maquillaje y Skincare';
+    if (ruta.name === 'categorias') extra = 'Categorías';
+    else if (ruta.name === 'categoria') extra = ruta.valor;
+    else if (ruta.name === 'coleccion') extra = (COLECCIONES[ruta.valor] || {}).title || 'Colección';
+    else if (ruta.name === 'novedades') extra = 'Novedades';
+    else if (ruta.name === 'mayor') extra = 'Precios al mayor';
+    else if (ruta.name === 'marca') extra = ruta.valor;
+    else if (ruta.name === 'catalogo') extra = 'Catálogo';
+    else if (ruta.name === 'buscar') extra = 'Resultados';
+    document.title = 'Anew Canvas Store: ' + extra;
+  }
+
+  function coincideNombre(a, b) {
+    return String(a || '').localeCompare(String(b || ''), 'es', { sensitivity: 'accent' }) === 0;
+  }
+
+  function encontrarCategoria(nombre) {
+    const cats = categoriasDisponibles();
+    return cats.find(function (cat) { return cat === nombre; }) ||
+      cats.find(function (cat) { return coincideNombre(cat, nombre); }) ||
+      nombre;
+  }
+
+  function encontrarMarca(nombre) {
+    const marcas = marcasDisponibles();
+    return marcas.find(function (marca) { return marca === nombre; }) ||
+      marcas.find(function (marca) { return coincideNombre(marca, nombre); }) ||
+      nombre;
+  }
+
+  function categoriasDisponibles() {
+    return Array.from(new Set(
+      todasLasVariantes.map(function (v) { return v.categoria; }).filter(Boolean)
+    )).sort(function (a, b) { return a.localeCompare(b, 'es'); });
+  }
+
+  function marcasDisponibles() {
+    return Array.from(new Set(
+      todasLasVariantes.map(function (v) { return v.marca; }).filter(Boolean)
+    )).sort(function (a, b) { return a.localeCompare(b, 'es'); });
+  }
+
+  function conteoCategorias() {
+    const conteo = {};
+    const imagen = {};
+    productosUnicos(todasLasVariantes).forEach(function (item) {
+      const cat = item.principal.categoria;
+      if (!cat) return;
+      conteo[cat] = (conteo[cat] || 0) + 1;
+      if (!imagen[cat] && imagenUtil(item.principal.imagen_url)) imagen[cat] = item.principal.imagen_url;
+    });
+    return { conteo: conteo, imagen: imagen };
+  }
+
+  function totalProductos() {
+    return productosUnicos(todasLasVariantes).length;
   }
 
   function coincideBusqueda(variante, termino) {
@@ -840,12 +992,17 @@
       (variante.tono || '').toLowerCase().includes(termino);
   }
 
-  function variantesFiltradas() {
-    const termino = searchInput.value.trim().toLowerCase();
+  function variantesParaRuta(ruta) {
+    const coleccion = ruta.name === 'coleccion' ? COLECCIONES[ruta.valor] : null;
+    const termino = ruta.name === 'buscar' ? String(ruta.valor || '').trim().toLowerCase() : '';
     return todasLasVariantes.filter(function (v) {
-      if (categoriaActiva && v.categoria !== categoriaActiva) return false;
-      if (categoriasGrupo.length && categoriasGrupo.indexOf(v.categoria) === -1) return false;
-      if (marcaActiva && v.marca !== marcaActiva) return false;
+      if (ruta.name === 'categoria' && v.categoria !== encontrarCategoria(ruta.valor)) return false;
+      if (ruta.name === 'marca' && v.marca !== encontrarMarca(ruta.valor)) return false;
+      if (ruta.name === 'novedades' && filtroCategoriaVista && v.categoria !== filtroCategoriaVista) return false;
+      if (coleccion && coleccion.cats.indexOf(v.categoria) === -1) return false;
+      if (filtroCategoriaVista && (ruta.name === 'coleccion' || ruta.name === 'marca' || ruta.name === 'catalogo' || ruta.name === 'buscar') && v.categoria !== filtroCategoriaVista) return false;
+      if (filtroMarcaVista && v.marca !== filtroMarcaVista) return false;
+      if (ruta.name === 'catalogo' && searchInput.value.trim() && !coincideBusqueda(v, searchInput.value.trim().toLowerCase())) return false;
       return coincideBusqueda(v, termino);
     });
   }
@@ -855,9 +1012,9 @@
     copia.sort(function (a, b) {
       const pa = a[0];
       const pb = b[0];
-      if (ordenActivo === 'precio-asc') return precioNumero(pa.precio_detal) - precioNumero(pb.precio_detal);
-      if (ordenActivo === 'precio-desc') return precioNumero(pb.precio_detal) - precioNumero(pa.precio_detal);
-      if (ordenActivo === 'az') return String(pa.nombre || '').localeCompare(String(pb.nombre || ''), 'es');
+      if (ordenVista === 'precio-asc') return precioNumero(pa.precio_detal) - precioNumero(pb.precio_detal);
+      if (ordenVista === 'precio-desc') return precioNumero(pb.precio_detal) - precioNumero(pa.precio_detal);
+      if (ordenVista === 'az') return String(pa.nombre || '').localeCompare(String(pb.nombre || ''), 'es');
       return Number(pb.producto_id) - Number(pa.producto_id);
     });
     return copia;
@@ -878,6 +1035,7 @@
     const unSoloTono = tonos.length === 1;
     const card = document.createElement('article');
     card.className = 'producto-card';
+    const puede = unSoloTono ? puedeAgregar(principal) : true;
     card.innerHTML =
       '<img src="' + escapeHtml(principal.imagen_url || '') + '" alt="' + escapeHtml(principal.nombre) + '" loading="lazy" />' +
       '<div class="info">' +
@@ -885,7 +1043,7 @@
         '<div class="nombre">' + escapeHtml(principal.nombre) + '</div>' +
         '<div class="precio-fila">' +
           '<span class="precio">' + formatoUsd(principal.precio_detal) + '</span>' +
-          (unSoloTono ? '<button type="button" class="quick-add" aria-label="Agregar al carrito">+</button>' : '') +
+          (unSoloTono ? '<button type="button" class="quick-add" aria-label="Agregar al carrito"' + (puede ? '' : ' disabled') + '>+</button>' : '') +
         '</div>' +
         badgesPrecio(principal) +
       '</div>';
@@ -894,116 +1052,323 @@
       card.querySelector('.quick-add').addEventListener('click', function (e) {
         e.stopPropagation();
         cambiarCantidadCarrito(principal, 1);
+        if (!puedeAgregar(principal)) this.disabled = true;
       });
     }
     card.addEventListener('click', function () { abrirSheet(tonos); });
     return card;
   }
 
-  function renderGrid() {
-    const grupos = ordenarGrupos(agruparPorProducto(variantesFiltradas()));
-    actualizarIndicadorFiltros(grupos.length);
-    renderPills();
-    renderCategoriasActivas();
-    renderMarcasActivas();
+  function htmlMigas(items) {
+    return '<nav class="breadcrumb" aria-label="Migas de pan">' + items.map(function (item, index) {
+      const sep = index ? '<span>/</span>' : '';
+      if (item.href) return sep + '<a href="' + item.href + '">' + escapeHtml(item.label) + '</a>';
+      return sep + '<span>' + escapeHtml(item.label) + '</span>';
+    }).join('') + '</nav>';
+  }
 
-    if (grupos.length === 0) {
+  function htmlEsqueleto(cantidad) {
+    let html = '';
+    for (let i = 0; i < cantidad; i++) {
+      html += '<div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div><div class="skeleton-line corta"></div></div>';
+    }
+    return html;
+  }
+
+  function resetFiltrosVista(ruta) {
+    filtroCategoriaVista = '';
+    filtroMarcaVista = '';
+    ordenVista = 'novedades';
+    if (ruta.name === 'categoria') filtroCategoriaVista = encontrarCategoria(ruta.valor);
+    if (ruta.name === 'marca') filtroMarcaVista = encontrarMarca(ruta.valor);
+  }
+
+  function opcionesOrden() {
+    return '<option value="novedades">Destacados / Novedades</option>' +
+      '<option value="precio-asc">Menor precio</option>' +
+      '<option value="precio-desc">Mayor precio</option>' +
+      '<option value="az">A-Z</option>';
+  }
+
+  function marcasParaSelect(variantes) {
+    const conteo = {};
+    productosUnicos(variantes).forEach(function (item) {
+      if (item.principal.marca) conteo[item.principal.marca] = (conteo[item.principal.marca] || 0) + 1;
+    });
+    return Object.keys(conteo).sort(function (a, b) { return a.localeCompare(b, 'es'); });
+  }
+
+  function categoriasParaPills(variantes) {
+    return Array.from(new Set(variantes.map(function (v) { return v.categoria; }).filter(Boolean)))
+      .sort(function (a, b) { return a.localeCompare(b, 'es'); });
+  }
+
+  function renderGridEn(gridEl, grupos) {
+    if (!grupos.length) {
       gridEl.innerHTML = '<div class="empty-msg">No encontramos productos con esos filtros.</div>';
       return;
     }
-
     gridEl.innerHTML = '';
     grupos.forEach(function (tonos) {
       gridEl.appendChild(crearTarjeta(tonos));
     });
   }
 
-  function renderPills() {
-    const categorias = Array.from(new Set(
-      todasLasVariantes.map(function (v) { return v.categoria; }).filter(Boolean)
-    )).sort(function (a, b) { return a.localeCompare(b, 'es'); });
-    const pills = document.getElementById('filterPills');
-    pills.innerHTML = '';
-    const todas = document.createElement('button');
-    todas.type = 'button';
-    todas.className = 'filter-pill' + (!categoriaActiva && !categoriasGrupo.length ? ' active' : '');
-    todas.textContent = 'Todas';
-    todas.addEventListener('click', function () {
-      categoriaActiva = '';
-      categoriasGrupo = [];
-      grupoEtiqueta = '';
-      renderGrid();
-    });
-    pills.appendChild(todas);
-    let activePill = !categoriaActiva && !categoriasGrupo.length ? todas : null;
-    categorias.forEach(function (cat) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'filter-pill' + (categoriaActiva === cat ? ' active' : '');
-      if (categoriaActiva === cat) activePill = btn;
-      btn.textContent = cat;
-      btn.addEventListener('click', function () {
-        categoriaActiva = cat;
-        categoriasGrupo = [];
-        grupoEtiqueta = '';
-        renderGrid();
-      });
-      pills.appendChild(btn);
-    });
-    if (activePill) {
-      const left = activePill.offsetLeft - (pills.clientWidth / 2) + (activePill.clientWidth / 2);
-      pills.scrollTo({ left: Math.max(0, left), behavior: 'auto' });
+  function actualizarIndicadorFiltros(total, extras) {
+    const box = document.getElementById('activeFilters');
+    const text = document.getElementById('activeFiltersText');
+    const count = document.getElementById('catalogCount');
+    if (count) count.textContent = total + (total === 1 ? ' producto' : ' productos');
+    if (!box || !text) return;
+    const partes = extras || [];
+    if (!partes.length) {
+      box.classList.remove('visible');
+      text.textContent = '';
+    } else {
+      box.classList.add('visible');
+      text.textContent = 'Filtros activos: ' + partes.join(' · ');
     }
   }
 
-  function renderCategoriasActivas() {
-    document.querySelectorAll('.cat-chip').forEach(function (chip) {
-      chip.classList.toggle('active', chip.dataset.cat === categoriaActiva);
+  function filtrosActivosTexto(ruta) {
+    const partes = [];
+    if (ruta.name === 'coleccion' && filtroCategoriaVista) partes.push(filtroCategoriaVista);
+    if ((ruta.name === 'catalogo' || ruta.name === 'buscar' || ruta.name === 'novedades' || ruta.name === 'marca') && filtroCategoriaVista) {
+      partes.push(filtroCategoriaVista);
+    }
+    if (filtroMarcaVista && ruta.name !== 'marca') partes.push(filtroMarcaVista);
+    if (ruta.name === 'buscar' && ruta.valor) partes.push('Búsqueda: ' + ruta.valor);
+    if (ruta.name === 'catalogo' && searchInput.value.trim()) partes.push('Búsqueda: ' + searchInput.value.trim());
+    return partes;
+  }
+
+  function pintarListado(ruta) {
+    const gridEl = document.getElementById('grid');
+    if (!gridEl) return;
+    const grupos = ordenarGrupos(agruparPorProducto(variantesParaRuta(ruta)));
+    actualizarIndicadorFiltros(grupos.length, filtrosActivosTexto(ruta));
+    renderGridEn(gridEl, grupos);
+    const sortSelect = document.getElementById('sortSelect');
+    if (sortSelect) sortSelect.value = ordenVista;
+    const brandSelect = document.getElementById('brandSelect');
+    if (brandSelect) brandSelect.value = filtroMarcaVista;
+  }
+
+  function enlazarControlesListado(ruta) {
+    const sortSelect = document.getElementById('sortSelect');
+    if (sortSelect) {
+      sortSelect.addEventListener('change', function () {
+        ordenVista = this.value;
+        pintarListado(rutaActual);
+      });
+    }
+    const brandSelect = document.getElementById('brandSelect');
+    if (brandSelect) {
+      brandSelect.addEventListener('change', function () {
+        filtroMarcaVista = this.value;
+        pintarListado(rutaActual);
+      });
+    }
+    const clearBtn = document.getElementById('clearFiltersBtn');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        filtroCategoriaVista = ruta.name === 'categoria' ? encontrarCategoria(ruta.valor) : '';
+        filtroMarcaVista = ruta.name === 'marca' ? encontrarMarca(ruta.valor) : '';
+        ordenVista = 'novedades';
+        if (ruta.name === 'catalogo' || ruta.name === 'buscar') {
+          ignorarInputBusqueda = true;
+          searchInput.value = '';
+          ignorarInputBusqueda = false;
+          if (ruta.name === 'buscar') {
+            irA('#catalogo');
+            return;
+          }
+        }
+        renderPagina(rutaActual);
+      });
+    }
+    viewPagina.querySelectorAll('[data-filter-cat]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        filtroCategoriaVista = btn.dataset.filterCat || '';
+        renderPagina(rutaActual);
+      });
     });
   }
 
-  function renderMarcasActivas() {
-    document.querySelectorAll('.brand-pill').forEach(function (pill) {
-      pill.classList.toggle('active', pill.dataset.marca === marcaActiva);
+  function htmlPills(categorias, activa, incluirTodas) {
+    let html = '<div class="filter-pills" id="filterPills">';
+    if (incluirTodas) {
+      html += '<button type="button" class="filter-pill' + (!activa ? ' active' : '') + '" data-filter-cat="">Todas</button>';
+    }
+    categorias.forEach(function (cat) {
+      html += '<button type="button" class="filter-pill' + (activa === cat ? ' active' : '') + '" data-filter-cat="' + escapeHtml(cat) + '">' + escapeHtml(cat) + '</button>';
     });
-    document.getElementById('brandSelect').value = marcaActiva;
+    html += '</div>';
+    return html;
   }
 
-  function construirCategorias() {
-    const conteo = {};
-    const imagen = {};
-    productosUnicos(todasLasVariantes).forEach(function (item) {
-      const cat = item.principal.categoria;
-      if (!cat) return;
-      conteo[cat] = (conteo[cat] || 0) + 1;
-      if (!imagen[cat] && imagenUtil(item.principal.imagen_url)) imagen[cat] = item.principal.imagen_url;
+  function htmlToolbarMarcaOrden(marcas, mostrarMarca) {
+    let html = '<div class="catalog-toolbar">';
+    html += '<div></div>';
+    if (mostrarMarca) {
+      html += '<select id="brandSelect" aria-label="Filtrar por marca"><option value="">Todas las marcas</option>';
+      marcas.forEach(function (marca) {
+        html += '<option value="' + escapeHtml(marca) + '"' + (filtroMarcaVista === marca ? ' selected' : '') + '>' + escapeHtml(marca) + '</option>';
+      });
+      html += '</select>';
+    }
+    html += '<select id="sortSelect" aria-label="Ordenar productos">' + opcionesOrden() + '</select>';
+    html += '</div>';
+    return html;
+  }
+
+  function renderCategorias() {
+    const datos = conteoCategorias();
+    const categorias = Object.keys(datos.conteo).sort(function (a, b) {
+      return datos.conteo[b] - datos.conteo[a] || a.localeCompare(b, 'es');
     });
-    const categorias = Object.keys(conteo).sort(function (a, b) {
-      return conteo[b] - conteo[a] || a.localeCompare(b, 'es');
+    let cards = '';
+    categorias.forEach(function (cat) {
+      cards +=
+        '<a class="cat-card" href="' + hashCategoria(cat) + '">' +
+          '<img src="' + escapeHtml(datos.imagen[cat] || '') + '" alt="' + escapeHtml(cat) + '" loading="lazy" />' +
+          '<div class="cat-card-body"><strong>' + escapeHtml(cat) + '</strong><span>' +
+            datos.conteo[cat] + (datos.conteo[cat] === 1 ? ' producto' : ' productos') +
+          '</span></div>' +
+        '</a>';
+    });
+    viewPagina.innerHTML =
+      htmlMigas([{ href: '#inicio', label: 'Inicio' }, { label: 'Categorías' }]) +
+      '<div class="page-head"><h1>Categorías</h1><p>Elige una vitrina y encuentra justo lo que buscas.</p></div>' +
+      '<div class="cat-cards">' + cards + '</div>';
+  }
+
+  function renderMayor() {
+    viewPagina.innerHTML =
+      htmlMigas([{ href: '#inicio', label: 'Inicio' }, { label: 'Precios al mayor' }]) +
+      '<div class="page-head"><h1>Precios al mayor</h1><p>El descuento se aplica solito en el carrito, según la cantidad que armes con nosotras.</p></div>' +
+      '<div class="mayor-grid">' +
+        '<article class="mayor-card"><span class="label">Mayor</span><h3 id="mayorTitulo">' + umbralMayor + ' o más del mismo producto</h3><p id="mayorTexto">Si agregas ' + umbralMayor + ' o más unidades del mismo producto o tono, esa línea pasa a precio de mayor.</p></article>' +
+        '<article class="mayor-card"><span class="label">Gran mayor</span><h3 id="granMayorTitulo">' + umbralGranMayor + ' o más en todo el carrito</h3><p id="granMayorTexto">Si sumas ' + umbralGranMayor + ' o más unidades mixtas en todo el carrito, todo el pedido toma precio de gran mayor.</p></article>' +
+      '</div>' +
+      '<div class="example-list">' +
+        '<div class="example-card"><strong>Ejemplo Mayor:</strong> si llevas ' + umbralMayor + ' unidades del mismo labial o del mismo tono, esa línea baja a precio Mayor y el resto del carrito sigue en detal.</div>' +
+        '<div class="example-card"><strong>Ejemplo Gran Mayor:</strong> si tu carrito suma ' + umbralGranMayor + ' unidades, aunque sean productos distintos, todo el pedido toma precio Gran Mayor.</div>' +
+      '</div>' +
+      '<div class="info-grid">' +
+        '<article class="info-card"><h3>Cómo pedir</h3><ul>' +
+          '<li>Delivery en Valencia</li>' +
+          '<li>Pick up en Centro Tarbes 138</li>' +
+          '<li>Envío nacional por MRW</li>' +
+        '</ul></article>' +
+        '<article class="info-card"><h3>Cómo pagar</h3><p>Aceptamos Pago Móvil Mercantil y Banesco, y también pagos mixtos. Coordinamos el pago por WhatsApp cuando reservas tu pedido.</p></article>' +
+      '</div>' +
+      '<div class="page-actions" style="margin-top:22px"><a class="btn btn-wine" href="#catalogo">Armar mi pedido al mayor</a></div>';
+  }
+
+  function renderListado(ruta) {
+    const baseVariantes = todasLasVariantes.filter(function (v) {
+      if (ruta.name === 'categoria') return v.categoria === encontrarCategoria(ruta.valor);
+      if (ruta.name === 'marca') return v.marca === encontrarMarca(ruta.valor);
+      if (ruta.name === 'coleccion') {
+        const col = COLECCIONES[ruta.valor];
+        return col && col.cats.indexOf(v.categoria) !== -1;
+      }
+      if (ruta.name === 'buscar') return coincideBusqueda(v, String(ruta.valor || '').trim().toLowerCase());
+      return true;
+    });
+    const totalBase = productosUnicos(baseVariantes).length;
+    let migas = [{ href: '#inicio', label: 'Inicio' }];
+    let titulo = 'Catálogo';
+    let subtitulo = 'Todos los productos visibles, con precios en dólares.';
+    let pills = '';
+    let mostrarMarca = true;
+    let mostrarVolver = false;
+
+    if (ruta.name === 'categoria') {
+      const cat = encontrarCategoria(ruta.valor);
+      migas = [{ href: '#inicio', label: 'Inicio' }, { href: '#categorias', label: 'Categorías' }, { label: cat }];
+      titulo = cat;
+      subtitulo = totalBase + (totalBase === 1 ? ' producto en esta categoría.' : ' productos en esta categoría.');
+      mostrarVolver = true;
+    } else if (ruta.name === 'coleccion') {
+      const col = COLECCIONES[ruta.valor] || { title: 'Colección', subtitle: '', cats: [] };
+      migas = [{ href: '#inicio', label: 'Inicio' }, { label: col.title }];
+      titulo = col.title;
+      subtitulo = col.subtitle || 'Una selección pensada para ti.';
+      pills = htmlPills(col.cats.filter(function (cat) {
+        return baseVariantes.some(function (v) { return v.categoria === cat; });
+      }), filtroCategoriaVista, true);
+    } else if (ruta.name === 'novedades') {
+      migas = [{ href: '#inicio', label: 'Inicio' }, { label: 'Novedades' }];
+      titulo = 'Novedades';
+      subtitulo = 'Lo más reciente del catálogo, ordenado de lo nuevo a lo clásico.';
+      pills = htmlPills(categoriasParaPills(todasLasVariantes), filtroCategoriaVista, true);
+    } else if (ruta.name === 'marca') {
+      const marca = encontrarMarca(ruta.valor);
+      migas = [{ href: '#inicio', label: 'Inicio' }, { label: 'Marcas' }, { label: marca }];
+      titulo = marca;
+      subtitulo = totalBase + (totalBase === 1 ? ' producto de esta marca.' : ' productos de esta marca.');
+      pills = htmlPills(categoriasParaPills(baseVariantes), filtroCategoriaVista, true);
+      mostrarMarca = false;
+    } else if (ruta.name === 'buscar') {
+      migas = [{ href: '#inicio', label: 'Inicio' }, { label: 'Resultados para "' + ruta.valor + '"' }];
+      titulo = 'Resultados para "' + ruta.valor + '"';
+      subtitulo = 'Esto es lo que encontramos para tu búsqueda.';
+      pills = htmlPills(categoriasParaPills(baseVariantes), filtroCategoriaVista, true);
+    } else {
+      migas = [{ href: '#inicio', label: 'Inicio' }, { label: 'Catálogo' }];
+      pills = htmlPills(categoriasDisponibles(), filtroCategoriaVista, true);
+    }
+
+    viewPagina.innerHTML =
+      htmlMigas(migas) +
+      '<div class="page-head"><h1>' + escapeHtml(titulo) + '</h1><p>' + escapeHtml(subtitulo) + '</p></div>' +
+      (mostrarVolver ? '<div class="page-actions"><a class="btn btn-outline" href="#inicio">Volver al inicio</a></div>' : '') +
+      pills +
+      htmlToolbarMarcaOrden(marcasParaSelect(baseVariantes), mostrarMarca) +
+      '<div class="active-filters" id="activeFilters"><span id="activeFiltersText"></span><button type="button" id="clearFiltersBtn">Limpiar filtros</button></div>' +
+      '<p class="catalog-count" id="catalogCount">Cargando productos...</p>' +
+      '<div class="grid" id="grid"></div>';
+
+    enlazarControlesListado(ruta);
+    pintarListado(ruta);
+  }
+
+  function renderPagina(ruta) {
+    if (catalogoError) {
+      viewPagina.innerHTML = '<div class="empty-msg">No se pudo cargar el catálogo. Intenta recargar la página.</div>';
+      return;
+    }
+    if (!catalogoListo) {
+      viewPagina.innerHTML = '<div class="grid">' + htmlEsqueleto(8) + '</div>';
+      return;
+    }
+    if (ruta.name === 'categorias') renderCategorias();
+    else if (ruta.name === 'mayor') renderMayor();
+    else renderListado(ruta);
+  }
+
+  function construirCategoriasHome() {
+    const datos = conteoCategorias();
+    const categorias = Object.keys(datos.conteo).sort(function (a, b) {
+      return datos.conteo[b] - datos.conteo[a] || a.localeCompare(b, 'es');
     });
     const strip = document.getElementById('catStrip');
     strip.innerHTML = '';
     categorias.forEach(function (cat) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cat-chip';
-      btn.dataset.cat = cat;
-      btn.innerHTML =
-        '<span class="thumb"><img src="' + escapeHtml(imagen[cat] || '') + '" alt="" loading="lazy" /></span>' +
+      const link = document.createElement('a');
+      link.className = 'cat-chip';
+      link.href = hashCategoria(cat);
+      link.innerHTML =
+        '<span class="thumb"><img src="' + escapeHtml(datos.imagen[cat] || '') + '" alt="" loading="lazy" /></span>' +
         '<span class="cat-name">' + escapeHtml(cat) + '</span>' +
-        '<span class="cat-count">' + conteo[cat] + (conteo[cat] === 1 ? ' producto' : ' productos') + '</span>';
-      btn.addEventListener('click', function () {
-        categoriaActiva = cat;
-        categoriasGrupo = [];
-        grupoEtiqueta = '';
-        renderGrid();
-        scrollToCatalogo();
-      });
-      strip.appendChild(btn);
+        '<span class="cat-count">' + datos.conteo[cat] + (datos.conteo[cat] === 1 ? ' producto' : ' productos') + '</span>';
+      strip.appendChild(link);
     });
   }
 
-  function construirMarcas() {
+  function construirMarcasHome() {
     const conteo = {};
     productosUnicos(todasLasVariantes).forEach(function (item) {
       const marca = item.principal.marca;
@@ -1014,27 +1379,13 @@
       return conteo[b] - conteo[a] || a.localeCompare(b, 'es');
     });
     const strip = document.getElementById('brandStrip');
-    const select = document.getElementById('brandSelect');
     strip.innerHTML = '';
-    select.innerHTML = '<option value="">Todas las marcas</option>';
-    marcas.forEach(function (marca, index) {
-      const option = document.createElement('option');
-      option.value = marca;
-      option.textContent = marca;
-      select.appendChild(option);
-      if (index < 12) {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = 'brand-pill';
-        pill.dataset.marca = marca;
-        pill.textContent = marca;
-        pill.addEventListener('click', function () {
-          marcaActiva = marcaActiva === marca ? '' : marca;
-          renderGrid();
-          scrollToCatalogo();
-        });
-        strip.appendChild(pill);
-      }
+    marcas.slice(0, 12).forEach(function (marca) {
+      const pill = document.createElement('a');
+      pill.className = 'brand-pill';
+      pill.href = hashMarca(marca);
+      pill.textContent = marca;
+      strip.appendChild(pill);
     });
   }
 
@@ -1049,6 +1400,14 @@
     return items.slice(0, 12);
   }
 
+  function destinoVerTodo(def) {
+    if (def.type === 'novedades') return '#novedades';
+    if (def.cats.length === 1) return hashCategoria(def.cats[0]);
+    if (def.id === 'skincare') return '#coleccion/skincare';
+    if (def.id === 'ojos') return '#coleccion/ojos-y-rubores';
+    return '#catalogo';
+  }
+
   function construirCarruseles() {
     const mount = document.getElementById('carouselMount');
     mount.innerHTML = '';
@@ -1057,11 +1416,10 @@
       if (!items.length) return;
       const section = document.createElement('section');
       section.className = 'section carousel-block';
-      section.id = def.id;
       section.innerHTML =
         '<div class="section-head">' +
           '<div><h2>' + escapeHtml(def.title) + '</h2><p>' + escapeHtml(def.subtitle) + '</p></div>' +
-          '<button type="button" class="text-link ver-todo">Ver todo</button>' +
+          '<a class="text-link ver-todo" href="' + destinoVerTodo(def) + '">Ver todo</a>' +
         '</div>' +
         '<div class="carousel-shell">' +
           '<button type="button" class="carousel-nav prev" aria-label="Anterior">‹</button>' +
@@ -1070,24 +1428,6 @@
         '</div>';
       const track = section.querySelector('.carousel-track');
       items.forEach(function (item) { track.appendChild(crearTarjeta(item.tonos)); });
-      section.querySelector('.ver-todo').addEventListener('click', function () {
-        categoriaActiva = '';
-        if (def.type === 'novedades') {
-          categoriasGrupo = [];
-          grupoEtiqueta = '';
-          ordenActivo = 'novedades';
-          document.getElementById('sortSelect').value = 'novedades';
-        } else if (def.cats.length === 1) {
-          categoriaActiva = def.cats[0];
-          categoriasGrupo = [];
-          grupoEtiqueta = '';
-        } else {
-          categoriasGrupo = def.cats.slice();
-          grupoEtiqueta = def.title;
-        }
-        renderGrid();
-        scrollToCatalogo();
-      });
       section.querySelector('.prev').addEventListener('click', function () {
         track.scrollBy({ left: -240, behavior: 'smooth' });
       });
@@ -1118,15 +1458,60 @@
     });
   }
 
-  function actualizarMayor() {
-    document.getElementById('mayorTitulo').textContent = umbralMayor + ' o más del mismo producto';
-    document.getElementById('mayorTexto').textContent =
-      'Si agregas ' + umbralMayor + ' o más unidades del mismo producto o tono, esa línea pasa a precio de mayor.';
-    document.getElementById('granMayorTitulo').textContent = umbralGranMayor + ' o más en todo el carrito';
-    document.getElementById('granMayorTexto').textContent =
-      'Si sumas ' + umbralGranMayor + ' o más unidades mixtas en todo el carrito, todo el pedido toma precio de gran mayor.';
+  function actualizarMayorTextos() {
     document.getElementById('announceBar').textContent =
       'Productos 100% originales · Delivery en Valencia y envíos nacionales · Precios al mayor desde ' + umbralMayor + ' unidades';
+    const total = totalProductos() || 218;
+    document.getElementById('ctaCatalogo').textContent = 'Explorar los ' + total + ' productos del catálogo';
+    document.getElementById('ctaTitulo').textContent = 'Explora los ' + total + ' productos del catálogo';
+  }
+
+  function construirHome() {
+    construirHero();
+    construirCategoriasHome();
+    construirCarruseles();
+    construirMarcasHome();
+    actualizarMayorTextos();
+    homeConstruido = true;
+  }
+
+  function sincronizarBusquedaConRuta(ruta) {
+    if (ruta.name === 'buscar') {
+      if (searchInput.value !== ruta.valor) {
+        ignorarInputBusqueda = true;
+        searchInput.value = ruta.valor;
+        ignorarInputBusqueda = false;
+      }
+    }
+  }
+
+  function renderRuta() {
+    const ruta = parseRuta();
+    if (!mismaRuta(ruta, rutaActual)) resetFiltrosVista(ruta);
+    rutaActual = ruta;
+    actualizarNavActiva(ruta);
+    actualizarTitulo(ruta);
+    sincronizarBusquedaConRuta(ruta);
+
+    const esInicio = ruta.name === 'inicio';
+    viewInicio.hidden = !esInicio;
+    viewPagina.hidden = esInicio;
+    if (esInicio) {
+      if (catalogoListo && !homeConstruido) construirHome();
+    } else {
+      renderPagina(ruta);
+    }
+    scrollArriba();
+  }
+
+  function aplicarBusquedaDesdeHeader() {
+    const q = searchInput.value.trim();
+    if (!q) {
+      if (rutaActual.name === 'buscar') irA('#catalogo');
+      else if (rutaActual.name === 'catalogo') pintarListado(rutaActual);
+      return;
+    }
+    irA(hashBusqueda(q));
   }
 
   function abrirSheet(tonos) {
@@ -1147,6 +1532,7 @@
 
     tonos.forEach(function (v) {
       const cantidad = cantidadEnCarrito(v.variante_id);
+      const puedeSumar = puedeAgregar(v);
       const row = document.createElement('div');
       row.className = 'tono-row';
       row.innerHTML =
@@ -1157,7 +1543,7 @@
         '<div class="qty-controls">' +
           '<button type="button" class="restar-tono"' + (cantidad === 0 ? ' disabled' : '') + '>−</button>' +
           '<span>' + cantidad + '</span>' +
-          '<button type="button" class="sumar-tono">+</button>' +
+          '<button type="button" class="sumar-tono"' + (puedeSumar ? '' : ' disabled') + '>+</button>' +
         '</div>';
 
       row.querySelector('.sumar-tono').addEventListener('click', function () {
@@ -1174,17 +1560,6 @@
     overlay.classList.add('open');
   }
 
-  function limpiarFiltros() {
-    categoriaActiva = '';
-    categoriasGrupo = [];
-    grupoEtiqueta = '';
-    marcaActiva = '';
-    searchInput.value = '';
-    ordenActivo = 'novedades';
-    document.getElementById('sortSelect').value = 'novedades';
-    renderGrid();
-  }
-
   async function cargarCatalogo() {
     const { data, error } = await supabaseClient
       .from('catalogo_publico')
@@ -1192,8 +1567,9 @@
       .order('nombre', { ascending: true });
 
     if (error) {
-      gridEl.innerHTML = '<div class="empty-msg">No se pudo cargar el catálogo. Intenta recargar la página.</div>';
-      document.getElementById('catalogCount').textContent = 'No se pudo cargar el catálogo.';
+      catalogoError = true;
+      catalogoListo = false;
+      renderRuta();
       return;
     }
 
@@ -1202,12 +1578,12 @@
       if (esUmbralValido(todasLasVariantes[0].umbral_mayor)) umbralMayor = Number(todasLasVariantes[0].umbral_mayor);
       if (esUmbralValido(todasLasVariantes[0].umbral_gran_mayor)) umbralGranMayor = Number(todasLasVariantes[0].umbral_gran_mayor);
     }
-    actualizarMayor();
-    construirHero();
-    construirCategorias();
-    construirCarruseles();
-    construirMarcas();
-    renderGrid();
+    catalogoListo = true;
+    catalogoError = false;
+    homeConstruido = false;
+    actualizarMayorTextos();
+    construirHome();
+    renderRuta();
     actualizarBarraCarrito(leerCarrito());
   }
 
@@ -1217,27 +1593,32 @@
   overlay.addEventListener('click', function (e) {
     if (e.target === overlay) overlay.classList.remove('open');
   });
-  document.getElementById('clearFiltersBtn').addEventListener('click', limpiarFiltros);
-  document.getElementById('brandSelect').addEventListener('change', function () {
-    marcaActiva = this.value;
-    renderGrid();
-  });
-  document.getElementById('sortSelect').addEventListener('change', function () {
-    ordenActivo = this.value;
-    renderGrid();
+
+  document.getElementById('searchForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearTimeout(busquedaTimer);
+    aplicarBusquedaDesdeHeader();
   });
   searchInput.addEventListener('input', function () {
-    renderGrid();
+    if (ignorarInputBusqueda) return;
+    clearTimeout(busquedaTimer);
+    busquedaTimer = setTimeout(aplicarBusquedaDesdeHeader, 380);
   });
   searchInput.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       e.preventDefault();
-      scrollToCatalogo();
+      clearTimeout(busquedaTimer);
+      aplicarBusquedaDesdeHeader();
     }
+  });
+
+  window.addEventListener('hashchange', function () {
+    renderRuta();
   });
 
   aplicarTema(temaActual());
   sincronizarTema();
+  renderRuta();
   cargarCatalogo();
   actualizarBarraCarrito(leerCarrito());
 </script>
