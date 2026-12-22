@@ -331,6 +331,54 @@
   .skeleton-line { height: 11px; border-radius: 5px; margin: 11px 12px 0; }
   .skeleton-line.corta { width: 55%; margin-bottom: 13px; }
 
+  .promo-grid {
+    display: grid; grid-template-columns: 1fr; gap: 14px;
+  }
+  .promo-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 8px 20px var(--shadow);
+  }
+  .promo-media {
+    position: relative; aspect-ratio: 4 / 3; background: var(--soft);
+  }
+  .promo-media img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .promo-badge {
+    display: inline-flex; align-items: center;
+    font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--wine-dark); background: var(--gold);
+    border-radius: 999px; padding: 5px 10px;
+  }
+  .promo-media .promo-badge {
+    position: absolute; top: 12px; left: 12px;
+    box-shadow: 0 6px 14px var(--shadow);
+  }
+  .promo-body {
+    padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1;
+  }
+  .promo-body .promo-badge { align-self: flex-start; }
+  .promo-body h3 {
+    font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600;
+    margin: 0; line-height: 1.2;
+  }
+  .promo-desc {
+    margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5;
+  }
+  .promo-price {
+    font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: var(--wine);
+  }
+  .promo-cta { margin-top: auto; width: 100%; }
+  .promo-empty {
+    text-align: center; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 20px; padding: 36px 20px;
+  }
+  .promo-empty p {
+    margin: 0 0 18px; color: var(--muted); font-size: 15px; line-height: 1.55;
+  }
+  .promo-empty .page-actions { justify-content: center; margin: 0; }
+
   .reels-grid {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
   }
@@ -466,6 +514,12 @@
 
   @keyframes shimmer { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
 
+  @media (min-width: 700px) {
+    .promo-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1024px) {
+    .promo-grid { grid-template-columns: repeat(3, 1fr); }
+  }
   @media (min-width: 900px) {
     .carousel-nav { display: grid; place-items: center; }
     .cart-bar { display: none !important; }
@@ -538,6 +592,7 @@
     </div>
     <nav class="header-nav" aria-label="Navegación principal">
       <a href="#inicio" data-nav="inicio">Inicio</a>
+      <a href="#promociones" data-nav="promociones" id="navPromociones" hidden>Promociones</a>
       <a href="#categorias" data-nav="categorias">Categorías</a>
       <a href="#novedades" data-nav="novedades">Novedades</a>
       <a href="#mayor" data-nav="mayor">Mayor</a>
@@ -567,6 +622,17 @@
         <article class="trust-card"><div class="trust-icon">⌂</div><div><strong>Delivery y pick up</strong><span>En Valencia, con retiro o entrega local.</span></div></article>
         <article class="trust-card"><div class="trust-icon">✈</div><div><strong>Envíos a toda Venezuela</strong><span>Despachos nacionales con las agencias de siempre.</span></div></article>
         <article class="trust-card"><div class="trust-icon">%</div><div><strong>Precios al mayor</strong><span>Mejor tarifa desde 3 unidades y gran mayor en tu pedido.</span></div></article>
+      </section>
+
+      <section class="section" id="promocionesHome" hidden>
+        <div class="section-head">
+          <div>
+            <h2 id="promocionesHomeTitulo">Promociones</h2>
+            <p id="promocionesHomeSubtitulo">Ofertas y combos especiales por tiempo limitado.</p>
+          </div>
+          <a class="text-link" href="#promociones" id="promocionesVerTodas" hidden>Ver todas</a>
+        </div>
+        <div class="promo-grid" id="promocionesHomeGrid"></div>
       </section>
 
       <section class="section" id="instagramReels" hidden>
@@ -707,6 +773,11 @@
   let busquedaTimer = null;
   let ignorarInputBusqueda = false;
   let homeConstruido = false;
+  let configPromosListo = false;
+  let promocionesActivasFlag = false;
+  let promocionesTitulo = 'Promociones';
+  let promocionesSubtitulo = 'Ofertas y combos especiales por tiempo limitado.';
+  let promocionesItems = [];
 
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
@@ -808,6 +879,224 @@
     section.hidden = false;
   }
 
+  function textoLimpio(value) {
+    return String(value == null ? '' : value).trim();
+  }
+
+  function urlImagenPromo(url) {
+    const valor = textoLimpio(url);
+    if (!valor) return '';
+    try {
+      const parsed = new URL(valor);
+      return parsed.protocol === 'https:' ? parsed.href : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function urlHttpValida(url) {
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function hashInternoValido(enlace) {
+    if (!enlace || enlace.charAt(0) !== '#' || enlace.length < 2) return false;
+    if (/[\s"'<>]/.test(enlace) || /javascript:/i.test(enlace)) return false;
+    return true;
+  }
+
+  function normalizarPromociones(valor) {
+    let lista = valor;
+    if (typeof lista === 'string') {
+      try { lista = JSON.parse(lista); } catch (e) { lista = []; }
+    }
+    if (!Array.isArray(lista)) return [];
+    const items = [];
+    lista.forEach(function (item) {
+      if (!item || typeof item !== 'object' || items.length >= 6) return;
+      const titulo = textoLimpio(item.titulo);
+      if (!titulo) return;
+      items.push({
+        titulo: titulo,
+        badge: textoLimpio(item.badge),
+        precio: textoLimpio(item.precio),
+        descripcion: textoLimpio(item.descripcion),
+        imagen_url: urlImagenPromo(item.imagen_url),
+        enlace: textoLimpio(item.enlace)
+      });
+    });
+    return items;
+  }
+
+  function promocionesEstanActivas() {
+    return promocionesActivasFlag === true && promocionesItems.length > 0;
+  }
+
+  function destinoPromocion(item) {
+    const enlace = item.enlace;
+    if (enlace.charAt(0) === '#' && hashInternoValido(enlace)) {
+      return { href: enlace, label: 'Ver promoción', externo: false };
+    }
+    if (/^https?:\/\//i.test(enlace) && urlHttpValida(enlace)) {
+      return { href: enlace, label: 'Ver promoción', externo: true };
+    }
+    const texto = '¡Hola! Me interesa la promoción: ' + item.titulo;
+    return {
+      href: 'https://wa.me/584124405545?text=' + encodeURIComponent(texto),
+      label: 'Preguntar por WhatsApp',
+      externo: true
+    };
+  }
+
+  function crearTarjetaPromo(item) {
+    const card = document.createElement('article');
+    card.className = 'promo-card';
+
+    if (item.imagen_url) {
+      const media = document.createElement('div');
+      media.className = 'promo-media';
+      const img = document.createElement('img');
+      img.src = item.imagen_url;
+      img.alt = item.titulo;
+      img.loading = 'lazy';
+      img.addEventListener('error', function () {
+        media.remove();
+        if (item.badge && !card.querySelector('.promo-badge')) {
+          const badge = document.createElement('span');
+          badge.className = 'promo-badge';
+          badge.textContent = item.badge;
+          const body = card.querySelector('.promo-body');
+          if (body) body.insertBefore(badge, body.firstChild);
+        }
+      });
+      media.appendChild(img);
+      if (item.badge) {
+        const badge = document.createElement('span');
+        badge.className = 'promo-badge';
+        badge.textContent = item.badge;
+        media.appendChild(badge);
+      }
+      card.appendChild(media);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'promo-body';
+    if (item.badge && !item.imagen_url) {
+      const badge = document.createElement('span');
+      badge.className = 'promo-badge';
+      badge.textContent = item.badge;
+      body.appendChild(badge);
+    }
+    const title = document.createElement('h3');
+    title.textContent = item.titulo;
+    body.appendChild(title);
+    if (item.descripcion) {
+      const desc = document.createElement('p');
+      desc.className = 'promo-desc';
+      desc.textContent = item.descripcion;
+      body.appendChild(desc);
+    }
+    if (item.precio) {
+      const price = document.createElement('div');
+      price.className = 'promo-price';
+      price.textContent = item.precio;
+      body.appendChild(price);
+    }
+
+    const destino = destinoPromocion(item);
+    const cta = document.createElement('a');
+    cta.className = 'btn btn-wine promo-cta';
+    cta.href = destino.href;
+    cta.textContent = destino.label;
+    if (destino.externo) {
+      cta.target = '_blank';
+      cta.rel = 'noopener noreferrer';
+    }
+    body.appendChild(cta);
+    card.appendChild(body);
+    return card;
+  }
+
+  function pintarGridPromociones(grid) {
+    if (!grid) return;
+    grid.innerHTML = '';
+    promocionesItems.forEach(function (item) {
+      grid.appendChild(crearTarjetaPromo(item));
+    });
+  }
+
+  function actualizarVisibilidadPromociones() {
+    const activas = promocionesEstanActivas();
+    const nav = document.getElementById('navPromociones');
+    const home = document.getElementById('promocionesHome');
+    const verTodas = document.getElementById('promocionesVerTodas');
+    const tituloHome = document.getElementById('promocionesHomeTitulo');
+    const subtituloHome = document.getElementById('promocionesHomeSubtitulo');
+    const gridHome = document.getElementById('promocionesHomeGrid');
+
+    if (nav) nav.hidden = !activas;
+    if (tituloHome) tituloHome.textContent = promocionesTitulo;
+    if (subtituloHome) {
+      subtituloHome.textContent = promocionesSubtitulo;
+      subtituloHome.hidden = !promocionesSubtitulo;
+    }
+    if (verTodas) verTodas.hidden = !(activas && promocionesItems.length > 1);
+    if (home) home.hidden = !activas;
+    if (activas) pintarGridPromociones(gridHome);
+    else if (gridHome) gridHome.innerHTML = '';
+    actualizarNavActiva(rutaActual);
+  }
+
+  function aplicarConfigPromociones(data) {
+    promocionesActivasFlag = Boolean(data && data.promociones_activas === true);
+    promocionesTitulo = textoLimpio(data && data.promociones_titulo) || 'Promociones';
+    promocionesSubtitulo = data && data.promociones_subtitulo != null
+      ? textoLimpio(data.promociones_subtitulo)
+      : 'Ofertas y combos especiales por tiempo limitado.';
+    promocionesItems = normalizarPromociones(data && data.promociones);
+    configPromosListo = true;
+    actualizarVisibilidadPromociones();
+    if (rutaActual.name === 'promociones') renderPromociones();
+    actualizarTitulo(rutaActual);
+  }
+
+  function renderPromociones() {
+    if (!configPromosListo) {
+      viewPagina.innerHTML = '<div class="load-msg">Cargando promociones...</div>';
+      return;
+    }
+
+    const migas = htmlMigas([{ href: '#inicio', label: 'Inicio' }, { label: 'Promociones' }]);
+    if (!promocionesEstanActivas()) {
+      viewPagina.innerHTML =
+        migas +
+        '<div class="page-head"><h1>Promociones</h1></div>' +
+        '<div class="promo-empty">' +
+          '<p>Por ahora no tenemos promociones activas, pero mira nuestro catálogo</p>' +
+          '<div class="page-actions">' +
+            '<a class="btn btn-wine" href="#catalogo">Ver catálogo</a>' +
+            '<a class="btn btn-outline" href="#inicio">Volver al inicio</a>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    viewPagina.innerHTML =
+      migas +
+      '<div class="page-head"><h1></h1><p></p></div>' +
+      '<div class="promo-grid" id="promocionesPageGrid"></div>';
+    const head = viewPagina.querySelector('.page-head');
+    head.querySelector('h1').textContent = promocionesTitulo;
+    const sub = head.querySelector('p');
+    sub.textContent = promocionesSubtitulo;
+    sub.hidden = !promocionesSubtitulo;
+    pintarGridPromociones(document.getElementById('promocionesPageGrid'));
+  }
+
   async function sincronizarTema() {
     const params = new URLSearchParams(location.search);
     const fromUrl = params.get('tema');
@@ -816,7 +1105,7 @@
     try {
       const { data, error } = await supabaseClient
         .from('config_tienda')
-        .select('tema,instagram_reels')
+        .select('tema,instagram_reels,promociones_activas,promociones_titulo,promociones_subtitulo,promociones')
         .eq('id', 1)
         .maybeSingle();
       if (!(fromUrl && TEMAS_VALIDOS[fromUrl])) {
@@ -824,9 +1113,11 @@
         else aplicarTema(data.tema);
       }
       renderInstagramReels(previewReels || (data && data.instagram_reels) || []);
+      aplicarConfigPromociones(error ? null : data);
     } catch (e) {
       if (!(fromUrl && TEMAS_VALIDOS[fromUrl])) aplicarTema(temaActual() || 'azul');
       renderInstagramReels(previewReels || []);
+      aplicarConfigPromociones(null);
     }
   }
 
@@ -982,6 +1273,7 @@
     if (head === 'categoria' && rest) return { name: 'categoria', valor: rest };
     if (head === 'coleccion' && rest) return { name: 'coleccion', valor: rest };
     if (head === 'novedades') return { name: 'novedades', valor: '' };
+    if (head === 'promociones') return { name: 'promociones', valor: '' };
     if (head === 'mayor') return { name: 'mayor', valor: '' };
     if (head === 'marca' && rest) return { name: 'marca', valor: rest };
     if (head === 'catalogo') return { name: 'catalogo', valor: '' };
@@ -1010,6 +1302,7 @@
 
   function navActivaPara(ruta) {
     if (ruta.name === 'inicio') return 'inicio';
+    if (ruta.name === 'promociones') return 'promociones';
     if (ruta.name === 'categorias' || ruta.name === 'categoria') return 'categorias';
     if (ruta.name === 'novedades') return 'novedades';
     if (ruta.name === 'mayor') return 'mayor';
@@ -1031,7 +1324,8 @@
     if (ruta.name === 'categorias') extra = 'Categorías';
     else if (ruta.name === 'categoria') extra = ruta.valor;
     else if (ruta.name === 'coleccion') extra = (COLECCIONES[ruta.valor] || {}).title || 'Colección';
-    else if (ruta.name === 'novedades') extra = 'Novedades';
+    else     if (ruta.name === 'novedades') extra = 'Novedades';
+    else if (ruta.name === 'promociones') extra = promocionesTitulo || 'Promociones';
     else if (ruta.name === 'mayor') extra = 'Precios al mayor';
     else if (ruta.name === 'marca') extra = ruta.valor;
     else if (ruta.name === 'catalogo') extra = 'Catálogo';
@@ -1437,6 +1731,10 @@
   }
 
   function renderPagina(ruta) {
+    if (ruta.name === 'promociones') {
+      renderPromociones();
+      return;
+    }
     if (catalogoError) {
       viewPagina.innerHTML = '<div class="empty-msg">No se pudo cargar el catálogo. Intenta recargar la página.</div>';
       return;
