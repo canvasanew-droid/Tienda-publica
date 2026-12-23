@@ -348,7 +348,8 @@
       <div>
         <p><strong>Valencia, Venezuela</strong></p>
         <p>RIF J-508074823</p>
-        <p>Pick up en Centro Tarbes 138, del lado de la panadería</p>
+        <p>Pick up en Av. Bolívar Norte.</p>
+        <p>Centro Tarbes 138. Justo detrás del restaurante Casa Tarbes</p>
         <p>Delivery en Valencia y envíos nacionales por MRW o Zoom</p>
       </div>
       <div>
@@ -376,7 +377,11 @@
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
   const WHATSAPP_NUMBER = "584124405545";
-  const ENTREGA_PICKUP = "Pick up en Centro Tarbes 138";
+  // crear_pedido accepts this pickup value without a trailing period.
+  const ENTREGA_PICKUP = "Pick up en Av. Bolívar Norte";
+  const ENTREGA_PICKUP_ANTERIOR = "Pick up en Centro Tarbes 138";
+  const ENTREGA_PICKUP_TITULO = "Pick up en Av. Bolívar Norte.";
+  const ENTREGA_PICKUP_DETALLE = "Centro Tarbes 138. Justo detrás del restaurante Casa Tarbes";
   const ENTREGA_DELIVERY = "Delivery en Valencia";
   const ENTREGA_MRW = "Envío nacional por MRW o Zoom";
   const ENTREGA_MRW_ANTERIOR = "Envío nacional por MRW";
@@ -555,6 +560,21 @@
     return entrega === ENTREGA_MRW || entrega === ENTREGA_MRW_ANTERIOR;
   }
 
+  function esPickup(entrega) {
+    return entrega === ENTREGA_PICKUP || entrega === ENTREGA_PICKUP_ANTERIOR || entrega === ENTREGA_PICKUP_TITULO;
+  }
+
+  function normalizarEntrega(entrega) {
+    if (entrega === ENTREGA_MRW_ANTERIOR) return ENTREGA_MRW;
+    // Keep a previously selected old pickup value working after the rename.
+    if (esPickup(entrega)) return ENTREGA_PICKUP;
+    return entrega;
+  }
+
+  function etiquetaEntregaWhatsApp(entrega) {
+    return esPickup(entrega) ? ENTREGA_PICKUP_TITULO : entrega;
+  }
+
   function necesitaDireccion(entrega) {
     return entrega === ENTREGA_DELIVERY || esEnvioNacional(entrega);
   }
@@ -567,7 +587,7 @@
     if (!direccionBox || !entregaActual) return;
     const entrega = entregaActual.value;
     direccionBox.style.display = 'block';
-    if (entrega === ENTREGA_PICKUP) {
+    if (esPickup(entrega)) {
       direccionLabel.textContent = 'Notas para el pick up (opcional)';
       direccionEl.placeholder = 'Horario preferido u otra nota para retirar en tienda';
     } else if (esEnvioNacional(entrega)) {
@@ -588,7 +608,7 @@
     if (telefonoEl) telefonoEl.value = datos.telefono;
     if (direccionEl) direccionEl.value = datos.direccion;
     if (datos.entrega) {
-      const entregaNormalizada = datos.entrega === ENTREGA_MRW_ANTERIOR ? ENTREGA_MRW : datos.entrega;
+      const entregaNormalizada = normalizarEntrega(datos.entrega);
       contenido.querySelectorAll('input[name="entrega"]').forEach(function (radio) {
         radio.checked = radio.value === entregaNormalizada;
       });
@@ -687,7 +707,7 @@
         '<label>Entrega</label>' +
         '<div class="metodo-entrega">' +
           '<label class="entrega-card"><input type="radio" name="entrega" value="' + ENTREGA_DELIVERY + '" /> <span><strong>Delivery en Valencia</strong><span>Entrega local en Valencia.</span></span></label>' +
-          '<label class="entrega-card"><input type="radio" name="entrega" value="' + ENTREGA_PICKUP + '" checked /> <span><strong>Pick up en Centro Tarbes 138</strong><span>Valencia, del lado de la panadería.</span></span></label>' +
+          '<label class="entrega-card"><input type="radio" name="entrega" value="' + ENTREGA_PICKUP + '" checked /> <span><strong>' + ENTREGA_PICKUP_TITULO + '</strong><span>' + ENTREGA_PICKUP_DETALLE + '</span></span></label>' +
           '<label class="entrega-card"><input type="radio" name="entrega" value="' + ENTREGA_MRW + '" /> <span><strong>Envío nacional por MRW o Zoom</strong><span>A toda Venezuela. Indica la agencia y la ciudad.</span></span></label>' +
         '</div>' +
         '<div id="direccionBox">' +
@@ -963,7 +983,7 @@
     const finalizarBtn = document.getElementById('finalizarBtn');
     const nombre = document.getElementById('clienteNombre').value.trim();
     const telefono = document.getElementById('clienteTelefono').value.trim();
-    const entrega = document.querySelector('input[name="entrega"]:checked').value;
+    const entrega = normalizarEntrega(document.querySelector('input[name="entrega"]:checked').value);
     const direccion = document.getElementById('clienteDireccion') ? document.getElementById('clienteDireccion').value.trim() : '';
 
     if (!nombre || !telefono) {
@@ -1017,7 +1037,7 @@
     mensaje += '\nTotal: $' + calculo.total.toFixed(2);
     mensaje += '\n\nNombre: ' + nombre;
     mensaje += '\nTeléfono: ' + telefono;
-    mensaje += '\nEntrega: ' + entrega;
+    mensaje += '\nEntrega: ' + etiquetaEntregaWhatsApp(entrega);
     if (direccion) mensaje += '\nDirección/datos de envío: ' + direccion;
 
     localStorage.removeItem('carrito');
