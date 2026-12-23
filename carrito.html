@@ -878,6 +878,38 @@
     }
   }
 
+  // Customer-facing copy already raised by crear_pedido in Venezuelan Spanish.
+  const MENSAJES_CREAR_PEDIDO_ES = [
+    'Revisa tu nombre, por favor: debe tener entre 2 y 80 caracteres.',
+    'Tu nombre tiene caracteres que no podemos aceptar. Revísalo, por favor.',
+    'Revisa tu número de teléfono, por favor. Escríbelo así: 0414-1234567.',
+    'Elige una forma de entrega de la lista, por favor.',
+    'Tu dirección o datos de envío son muy largos. Usa máximo 300 caracteres, por favor.',
+    'Tu dirección tiene caracteres que no podemos aceptar. Revísala, por favor.',
+    'Tu pedido tiene demasiados productos diferentes. Escríbenos por WhatsApp y con gusto te ayudamos.',
+    'No pudimos leer los productos de tu pedido. Actualiza la página e intenta de nuevo, por favor.',
+    'La cantidad de uno de los productos no es válida. Revísala, por favor.',
+    'Hay un producto repetido en tu pedido. Actualiza la página e intenta de nuevo, por favor.',
+    'Estamos recibiendo muchos pedidos en este momento. Intenta de nuevo en unos minutos, por favor.',
+    'Espera un minutico antes de enviar otro pedido, por favor.',
+    'Ya tienes 3 pedidos reservados con este número. Escríbenos por WhatsApp y con gusto te ayudamos.',
+    'Tu pedido tiene demasiadas unidades. Escríbenos por WhatsApp y con gusto te ayudamos.'
+  ];
+
+  const MENSAJE_ERROR_GENERICO = 'No pudimos reservar tu pedido en este momento. Intenta de nuevo en un momentico, por favor. Si el problema sigue, escríbenos por WhatsApp y con gusto te ayudamos.';
+
+  function extraerMensajeError(error) {
+    if (!error) return '';
+    if (typeof error === 'string') return error;
+    return String(error.message || error.details || error.hint || '');
+  }
+
+  function nombreProductoCarrito(cart, varianteId) {
+    const item = (cart || []).find(function (i) { return Number(i.variante_id) === Number(varianteId); });
+    if (!item) return '';
+    return item.nombre + (item.tono && item.tono !== 'Único' ? ' (' + item.tono + ')' : '');
+  }
+
   function construirMensajeErrorStock(mensajeError, cart) {
     const match = /variant (\d+) \(wanted \d+, available (\d+)\)/.exec(mensajeError || '');
     if (!match) {
@@ -885,13 +917,45 @@
     }
     const varianteId = parseInt(match[1], 10);
     const disponible = parseInt(match[2], 10);
-    const item = cart.find(function (i) { return i.variante_id === varianteId; });
-    const nombreProducto = item ? item.nombre + (item.tono && item.tono !== 'Único' ? ' (' + item.tono + ')' : '') : 'uno de los productos';
+    const nombreEncontrado = nombreProductoCarrito(cart, varianteId);
+    const nombreProducto = nombreEncontrado || 'uno de los productos';
 
     if (disponible <= 0) {
       return 'Justo se agotó "' + nombreProducto + '". Quítalo de tu carrito para poder continuar.';
     }
     return 'Solo quedan ' + disponible + ' unidad' + (disponible === 1 ? '' : 'es') + ' disponible' + (disponible === 1 ? '' : 's') + ' de "' + nombreProducto + '". Ajusta la cantidad e intenta de nuevo.';
+  }
+
+  function construirMensajeErrorPedido(error, cart) {
+    const mensajeError = extraerMensajeError(error).trim();
+    if (!mensajeError) return MENSAJE_ERROR_GENERICO;
+
+    // Keep the existing stock copy, including the unmatched-stock fallback.
+    if (/Not enough available stock/i.test(mensajeError) || /variant \d+ \(wanted \d+, available \d+\)/.test(mensajeError)) {
+      return construirMensajeErrorStock(mensajeError, cart);
+    }
+
+    if (mensajeError.indexOf('El pedido no tiene items') !== -1) {
+      return 'Tu pedido no tiene productos. Agrega algo lindo al carrito e intenta de nuevo, por favor.';
+    }
+
+    const varianteInactiva = /Variant (\d+) not found or inactive/.exec(mensajeError);
+    if (varianteInactiva) {
+      const nombreProducto = nombreProductoCarrito(cart, varianteInactiva[1]);
+      if (nombreProducto) {
+        return '"' + nombreProducto + '" ya no está disponible. Quítalo de tu carrito e intenta de nuevo, por favor.';
+      }
+      return 'Uno de los productos de tu carrito ya no está disponible. Actualiza la página e intenta de nuevo, por favor.';
+    }
+
+    for (let i = 0; i < MENSAJES_CREAR_PEDIDO_ES.length; i++) {
+      const conocido = MENSAJES_CREAR_PEDIDO_ES[i];
+      if (mensajeError === conocido || mensajeError.indexOf(conocido) !== -1) {
+        return conocido;
+      }
+    }
+
+    return MENSAJE_ERROR_GENERICO;
   }
 
   async function finalizarPedido() {
@@ -918,21 +982,30 @@
     const cart = leerCarrito();
     const calculo = calcularCarrito(cart);
 
-    const { data: pedidoId, error } = await supabaseClient.rpc('crear_pedido', {
-      p_cliente_nombre: nombre,
-      p_cliente_telefono: telefono,
-      p_metodo_entrega: entrega,
-      p_direccion_envio: direccion || null,
-      p_items: cart.map(function (item) {
-        return { variante_id: item.variante_id, cantidad: item.cantidad };
-      })
-    });
+    let pedidoId = null;
+    let error = null;
+    try {
+      const resultado = await supabaseClient.rpc('crear_pedido', {
+        p_cliente_nombre: nombre,
+        p_cliente_telefono: telefono,
+        p_metodo_entrega: entrega,
+        p_direccion_envio: direccion || null,
+        p_items: cart.map(function (item) {
+          return { variante_id: item.variante_id, cantidad: item.cantidad };
+        })
+      });
+      pedidoId = resultado.data;
+      error = resultado.error;
+    } catch (e) {
+      error = e;
+    }
 
     finalizarBtn.disabled = false;
     finalizarBtn.textContent = 'Reservar pedido por WhatsApp';
 
     if (error) {
-      statusEl.textContent = construirMensajeErrorStock(error.message, cart);
+      // Render as text so a server message can never become HTML.
+      statusEl.textContent = construirMensajeErrorPedido(error, cart);
       return;
     }
 
