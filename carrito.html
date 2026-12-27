@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Tu carrito: Anew Canvas Store</title>
-<link rel="icon" href="logo.png" />
 <meta name="description" content="Revisa tu carrito de Anew Canvas Store, activa precios al mayor y reserva tu pedido por WhatsApp." />
+<meta name="robots" content="noindex, follow" />
 <link rel="canonical" href="https://anewcanvastore.com/carrito.html" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Anew Canvas Store" />
@@ -24,6 +24,12 @@
   // Apply the preview or cached theme before first paint to avoid a flash.
   (function () {
     var valid = { azul: 1, navidad: 1, halloween: 1, morado: 1 };
+    var logos = {
+      azul: 'logo.png',
+      navidad: 'logo-navidad.png',
+      halloween: 'logo-halloween.png',
+      morado: 'logo-morado.png'
+    };
     var tema = 'azul';
     try {
       var fromUrl = new URLSearchParams(location.search).get('tema');
@@ -36,6 +42,15 @@
       }
     } catch (e) {}
     document.documentElement.dataset.theme = tema;
+    document.documentElement.dataset.logo = logos[tema] || logos.azul;
+  })();
+</script>
+<link rel="icon" id="favicon" href="logo.png" />
+<script>
+  (function () {
+    var favicon = document.getElementById('favicon');
+    var logo = document.documentElement.dataset.logo || 'logo.png';
+    if (favicon) favicon.href = logo;
   })();
 </script>
 <style>
@@ -68,6 +83,9 @@
     font-family: 'Inter', sans-serif;
   }
   img { max-width: 100%; display: block; }
+  html[data-theme="navidad"] img.store-logo { content: url("logo-navidad.png"); }
+  html[data-theme="halloween"] img.store-logo { content: url("logo-halloween.png"); }
+  html[data-theme="morado"] img.store-logo { content: url("logo-morado.png"); }
   button, input, select, textarea { font-family: inherit; }
   a { color: inherit; }
 
@@ -315,7 +333,7 @@
   <header class="site-header">
     <div class="header-main">
       <a class="brand" href="index.html" id="brandLink">
-        <img src="logo.png" alt="Anew Canvas Store" />
+        <img class="store-logo" src="logo.png" alt="Anew Canvas Store" />
         <span class="brand-text">
           <span class="brand-name">Anew Canvas Store</span>
           <span class="brand-tag" id="brandTag">Tu tiendita azul de confianza</span>
@@ -337,7 +355,7 @@
     <div class="footer-inner">
       <div>
         <div class="footer-brand">
-          <img src="logo.png" alt="" />
+          <img class="store-logo" src="logo.png" alt="" />
           <div>
             <h2>Anew Canvas Store</h2>
             <p id="footerTag">Tu tiendita azul de confianza</p>
@@ -403,6 +421,23 @@
     return 'Tu tiendita azul de confianza';
   }
 
+  function logoPorTema(tema) {
+    if (tema === 'navidad') return 'logo-navidad.png';
+    if (tema === 'halloween') return 'logo-halloween.png';
+    if (tema === 'morado') return 'logo-morado.png';
+    return 'logo.png';
+  }
+
+  function aplicarLogo(tema) {
+    const src = logoPorTema(tema);
+    document.documentElement.dataset.logo = src;
+    document.querySelectorAll('img.store-logo').forEach(function (img) {
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    });
+    const favicon = document.getElementById('favicon');
+    if (favicon && favicon.getAttribute('href') !== src) favicon.setAttribute('href', src);
+  }
+
   function sufijoTema() {
     const preview = new URLSearchParams(location.search).get('tema');
     return preview && TEMAS_VALIDOS[preview] ? ('?tema=' + encodeURIComponent(preview)) : '';
@@ -412,6 +447,7 @@
     const valor = TEMAS_VALIDOS[tema] ? tema : 'azul';
     document.documentElement.dataset.theme = valor;
     try { localStorage.setItem('anew_tema_tienda', valor); } catch (e) {}
+    aplicarLogo(valor);
     const frase = fraseTiendita(valor);
     document.getElementById('brandTag').textContent = frase;
     document.getElementById('footerTag').textContent = frase;
